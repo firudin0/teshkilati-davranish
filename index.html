@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Təşkilati Davranış — Quiz Portalı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface-2:#eef1f8; --text:#1a2233; --muted:#697089;
+  --border:#e1e6f0; --accent:#4f46e5; --accent-soft:#eceaff; --accent-press:#4338ca;
+  --green:#16a34a; --green-soft:#e7f7ec; --red:#dc2626; --red-soft:#fdeaea;
+  --amber:#d97706; --amber-soft:#fdf1df; --shadow:0 10px 30px rgba(30,40,90,.08);
+  --radius:16px;
+}
+html[data-theme="dark"]{
+  --bg:#0e1117; --surface:#171b24; --surface-2:#1e2430; --text:#e8ecf4; --muted:#8d96ad;
+  --border:#272d3a; --accent:#7c83ff; --accent-soft:#23263d; --accent-press:#9a9fff;
+  --green:#3ddc84; --green-soft:#16271d; --red:#ff6b6b; --red-soft:#2a1717;
+  --amber:#f5b14c; --amber-soft:#2a2113; --shadow:0 14px 40px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);
+  transition:background .25s,color .25s;line-height:1.5;-webkit-font-smoothing:antialiased}
+.mono{font-family:'JetBrains Mono',monospace}
+.wrap{max-width:820px;margin:0 auto;padding:18px 16px 120px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+.hidden{display:none!important}
+
+/* Top bar */
+.topbar{display:flex;align-items:center;gap:12px;justify-content:space-between;
+  position:sticky;top:0;z-index:30;padding:12px 16px;background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:-.2px}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--border);
+  display:grid;place-items:center;font-size:18px;transition:transform .12s,background .2s}
+.icon-btn:active{transform:scale(.92)}
+
+/* Jump box */
+.jumpbox{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:6px 10px;font-weight:700}
+.jumpbox input{width:46px;border:none;background:transparent;color:var(--text);font-family:'JetBrains Mono',monospace;
+  font-weight:700;font-size:16px;text-align:center;outline:none;padding:2px 0;
+  border-bottom:2px solid transparent;transition:border-color .15s}
+.jumpbox input:focus{border-color:var(--accent)}
+.jumpbox .sep{color:var(--muted);font-family:'JetBrains Mono',monospace}
+.jumpbox .total{color:var(--muted);font-family:'JetBrains Mono',monospace;min-width:30px}
+
+/* Home */
+.hero{text-align:center;margin:26px 0 22px}
+.hero h1{font-size:26px;font-weight:800;letter-spacing:-.5px;margin:0 0 6px}
+.hero p{color:var(--muted);margin:0;font-size:14.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;
+  box-shadow:var(--shadow);transition:transform .14s,border-color .2s;text-align:left;position:relative;overflow:hidden}
+.card:active{transform:scale(.98)}
+.card .ic{font-size:26px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:17px;font-weight:700}
+.card small{color:var(--muted);font-size:13px}
+.card .badge{position:absolute;top:16px;right:16px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;
+  background:var(--surface-2);color:var(--muted);padding:3px 8px;border-radius:8px}
+.card.accent{background:linear-gradient(135deg,var(--accent),var(--accent-press));color:#fff;border-color:transparent}
+.card.accent small{color:rgba(255,255,255,.85)}
+.card.accent .badge{background:rgba(255,255,255,.18);color:#fff}
+
+.stats{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.stat{flex:1;min-width:90px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;text-align:center}
+.stat .v{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:20px}
+.stat .l{color:var(--muted);font-size:12px;margin-top:2px}
+
+/* Question view */
+.qhead{display:flex;align-items:center;justify-content:space-between;margin:18px 0 12px;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border);
+  padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted)}
+.pill.live{color:var(--accent)}
+.progress{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-press));
+  border-radius:99px;transition:width .3s}
+
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:22px;box-shadow:var(--shadow)}
+.qnum{font-family:'JetBrains Mono',monospace;color:var(--accent);font-weight:700;font-size:13px;margin-bottom:8px;
+  display:flex;align-items:center;justify-content:space-between}
+.star-btn{font-size:20px;line-height:1;filter:grayscale(1);opacity:.5;transition:.15s}
+.star-btn.on{filter:none;opacity:1;transform:scale(1.1)}
+.qtext{font-size:18px;font-weight:600;letter-spacing:-.2px;margin-bottom:18px;line-height:1.45}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:flex-start;gap:12px;text-align:left;width:100%;
+  background:var(--surface-2);border:1.5px solid transparent;border-radius:13px;padding:14px 15px;
+  font-size:15px;transition:transform .1s,border-color .15s,background .15s}
+.opt:active{transform:scale(.99)}
+.opt .key{flex:none;width:26px;height:26px;border-radius:8px;background:var(--surface);border:1px solid var(--border);
+  display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;color:var(--muted)}
+.opt .txt{flex:1;padding-top:2px}
+.opt.correct{background:var(--green-soft);border-color:var(--green)}
+.opt.correct .key{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{background:var(--red-soft);border-color:var(--red)}
+.opt.wrong .key{background:var(--red);border-color:var(--red);color:#fff}
+.opt.selected{border-color:var(--accent)}
+.opt[disabled]{cursor:default}
+.opt .mark{margin-left:auto;font-weight:700;font-size:15px;align-self:center}
+
+.feedback{margin-top:16px;padding:12px 15px;border-radius:12px;font-weight:600;font-size:14px;display:none;align-items:center;gap:8px}
+.feedback.show{display:flex}
+.feedback.ok{background:var(--green-soft);color:var(--green)}
+.feedback.no{background:var(--red-soft);color:var(--red)}
+
+/* Bottom nav */
+.navbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 85%,transparent);
+  backdrop-filter:blur(12px);border-top:1px solid var(--border);padding:12px 16px;
+  display:flex;gap:10px;align-items:center;justify-content:center}
+.navbar .inner{max-width:820px;width:100%;display:flex;gap:10px;align-items:center}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 18px;border-radius:13px;font-weight:700;font-size:15px;border:1px solid var(--border);
+  background:var(--surface);transition:transform .1s,background .15s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);flex:1.4}
+.btn.primary:active{background:var(--accent-press)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{flex:none;width:52px}
+
+/* Exam setup + result */
+.center-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:26px;box-shadow:var(--shadow);text-align:center;margin-top:24px}
+.center-box h2{margin:0 0 6px;font-size:21px;font-weight:800}
+.center-box p{color:var(--muted);margin:0 0 18px;font-size:14px}
+.count-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.chip{padding:11px 18px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface-2);
+  font-weight:700;font-family:'JetBrains Mono',monospace;transition:.15s}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.timer{font-family:'JetBrains Mono',monospace;font-weight:700}
+.timer.warn{color:var(--red)}
+.score-ring{width:140px;height:140px;margin:0 auto 12px;position:relative}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-family:'JetBrains Mono',monospace;
+  font-weight:800;font-size:30px}
+.res-stats{display:flex;gap:10px;justify-content:center;margin:18px 0}
+.res-stats .s{background:var(--surface-2);border-radius:12px;padding:12px 18px}
+.res-stats .s .v{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:22px}
+.res-stats .s .l{font-size:12px;color:var(--muted)}
+
+.empty{text-align:center;color:var(--muted);padding:50px 20px}
+.empty .big{font-size:40px;margin-bottom:10px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--text);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;font-size:14px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.kbd-hint{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
+.kbd-hint .mono{background:var(--surface-2);padding:1px 6px;border-radius:5px;border:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand" onclick="goHome()"><span class="dot"></span><span>Təşkilati Davranış</span></div>
+  <div class="topbar-right">
+    <div class="jumpbox hidden" id="jumpbox">
+      <input id="jumpInput" type="text" inputmode="numeric" pattern="[0-9]*" aria-label="Sual nömrəsi">
+      <span class="sep">/</span><span class="total" id="jumpTotal">0</span>
+    </div>
+    <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Tema">🌙</button>
+  </div>
+</div>
+
+<div class="wrap" id="app"></div>
+
+<div class="navbar hidden" id="navbar">
+  <div class="inner">
+    <button class="btn ghost" id="prevBtn" onclick="prevQ()" title="Əvvəlki">←</button>
+    <button class="btn" id="homeBtn2" onclick="goHome()">Menyu</button>
+    <button class="btn primary" id="nextBtn" onclick="nextQ()">Növbəti →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const QUESTIONS = [{"id":1,"question":"İdarəetmə qərarının düzgün tərifini seçin:","options":["İdarəetmə qərarı bir neçə mümkün variant arasından seçimin nəticəsidir","İdarəetmə qərarı inzibati aktdır","İdarəetmə qərarı idarəetmə subyektinin yalnız əmrlər vasitəsilə obyektə könüllü təsiridir","İdarəetmə qərarı, idarə olunan sistemin fəaliyyətinin obyektiv qanunlarını biliyə və onun vəziyyəti haqqında idarəetmə məlumatlarının təhlilinə əsaslanan, qarşıya qoyulmuş məqsədlərə çatmağa yönəlmiş idarəetmə subyektinin yaradıcı və könüllü təsiridir","İdarəetmə qərarı insanın zehni fəaliyyətinin nəticəsidir"],"answer":3},{"id":2,"question":"\"Blake Mouton idarəetmə şəbəkəsində\" liderlik tərzini nə xarakterizə edir","options":["Bütün cavablar düzgündür","Menecerin istehsalla bağlı qayğısı, Menecerin təşkilatın işçiləri üçün qayğısı","Motivasiya üsulları","İşçilərin motivasiyası","Menecerin şəxsi maraqları, menecerin istehsalla bağlı qayğısı"],"answer":1},{"id":3,"question":"Kimi lider adlandırmaq olar?","options":["Yenilikçi","Administrator","Peşəkar mütəxəssis olanları","Əziz insan","Peşəkar"],"answer":0},{"id":4,"question":"Rəhbərin hərəkətlərinin əsası:","options":["Hərəkətə təkan vermək","Yuxarıda göstərilənlərin hamısı","Görmə","Göstərişlər","Plan"],"answer":2},{"id":5,"question":"İdarəetmə funksiyaları ilk dəfə hansı idarəetmə məktəbində müəyyən edilmişdir?","options":["İnsan Münasibətləri Məktəbi və Davranış Elmləri Məktəbi","Riyaziyyat məktəbi","Elmi İdarəetmə Məktəbi","İdarəetmə Elmləri Məktəbi və ya İdarəetmədə Riyaziyyat Məktəbi","İnzibati və ya klassik idarəetmə məktəbi"],"answer":2},{"id":6,"question":"İdarəetmə üçün hansı yanaşmalar mövcuddur?","options":["Sistemli, situasiyalı, dinamik","Dinamik, situasiya","Dinamik, proses","Proses, sistem, situasiya","Proses, sistem"],"answer":3},{"id":7,"question":"İdarəetmədə ən çox hansı liderlik üslubundan istifadə olunur?","options":["Emosional liderlik","Avtoritar","Demokratik","Liberal","Qarışıq"],"answer":4},{"id":8,"question":"Demokratik idarəetmə üslubu şüarı nə kimi səslənir?","options":["Mən tabeliyində olanlardan giriş və təşəbbüs gözləyirəm","Hakimiyyət nə buyurursa, onu edəcəyik","Həmkar bir tərəfdaşdır, nə buyurursa, onu edəcəyik","Hər şeyə birlikdə qərar verəcəyik","Həmkar bir tərəfdaşdır, ya da hər şeyi öz üzərinə götürəcək birisidir"],"answer":3},{"id":9,"question":"“Avtoritar” üslubun sinonimi:","options":["Direktiv","Konsultativ","Anarxik","Kollegial","Formal"],"answer":0},{"id":10,"question":"Liberal liderlik üslubu:","options":["Peşəkar artımı stimullaşdırır, təcrübə və yaradıcılıq bacarıqlarının mənimsənilməsinə kömək edir","Tabeliyində olanları məhsuldar işləməyə həvəsləndirir","Təcrübəli işçilərin məhsuldarlığını uzun müddət saxlaya bilmir","Təcrübəli işçilər tərəfindən mənfi qəbul edilir","Əmək məhsuldarlığını uzun müddət saxlaya bilmir"],"answer":0},{"id":11,"question":"Avtoritar üslub üçün xarakterik olmayan nədir?","options":["Təcrübəsiz işçilər arasında peşəkarlığın artırılması imkanı","Düzgün qərar vermə ehtimalının yüksək olması","Bütün işçilərin peşəkar inkişafına kömək edir","Təcrübəli işçilərin məhsuldarlığını uzun müddət saxlaya bilir","Səmərəlilik və vaxtlılıq"],"answer":2},{"id":12,"question":"Demokratik üslubun üstünlüklərindən biri də budur","options":["Yeniliklərlə bağlı heç bir ziddiyyət yoxdur","Bütün işçilər əmək prosesinə cəlb olunur, işlədikləri təşkilatın məqsədlərinə sabotajlar yoxdur","Tabeliyində olanların peşəkar inkişafı üçün şərait yaradılır","Çoxluğun qərarı (demokratlar üçün xarakterikdir) həmişə təşkilatın maraqlarına uyğundur","Təcrübəli işçilərin məhsuldarlığını uzun müddət saxlaya bilmir"],"answer":2},{"id":13,"question":"Avtoritar idarəetmə tərzini nə vaxt qəbul etməlisiniz?","options":["İşçi işin yerinə yetirilməsi və bütün qərarların qəbulu üçün məsuliyyət daşıya bilirsə","Yalnız yüksək ixtisaslı kadrlar olduqda","Yalnız peşəkar ixtisaslı kadrlar olduqda","İşçinin idarəetmədə köməyə ehtiyacı olduqda","İşçi öz öhdəlikləri ilə bağlı məsuliyyət götürmək və bütün qərarları qəbul etmək istədikdə"],"answer":3},{"id":14,"question":"Bleyk Mouton modelində şəxsiyyətlərarası münaqişələrin həllinin hansı üsulu problemin həllinə daha çox diqqət yetirir?","options":["Məcburiyyət","Kompromis","Stimulyasiya","Həll","Mükafat"],"answer":1},{"id":15,"question":"“İdarəçi” kimi menecer arxetipinin hansı xarakter xüsusiyyətləri olmalıdır?","options":["Yaxşı menecer olun","Analitik düşüncəyə sahib olun","İşdə metodiklik, gələcəyin proqnozlaşdırılması","Son dərəcə obyektiv olun, faktlara və məntiqə etibar edin","Ünsiyyətcil olun və insanları əllərindən gələnin ən yaxşısını etməyə ruhlandıra bilsinlər"],"answer":3},{"id":16,"question":"Problemlə bağlı məlumatların toplanmasına necə yanaşmaq lazımdır?","options":["Həddindən artıq məlumat qeyri-müəyyənlik yaradır","Problemlə bağlı maksimum məlumat əldə etmək menecerin məsuliyyətidir","Nə qədər çox məlumat bir o qədər yaxşıdır","Çox məlumat çox az məlumat qədər zərərlidir","Həddindən artıq məlumat uğurun açarıdır"],"answer":3},{"id":17,"question":"Liderin nöqteyi-nəzərindən güc nədir?","options":["Cəmiyyətin xeyrinə işləmək","Müəssisənin modernləşdirilməsi və inkişafının mümkünlüyü","Cəmiyyətin maraqlarına uyğun işləmək","Sərhədsiz resurslara çıxış","Məqsəd üçün vasitə"],"answer":4},{"id":18,"question":"Rəhbərliyin effektivliyi aşağıdakılardan asılıdır:","options":["Şəxsi xüsusiyyətlər","Cəmiyyətin xeyrinə işləmək","Bilik və təcrübə","Vəziyyətlərin üst-üstə düşməsi","Gücün həcmi və növü"],"answer":4},{"id":19,"question":"Formal liderlik nümunəsi ən aydın vəziyyətdə ifadə olunur:","options":["Müdir öz tabeliyində olanlara itkilərin sayını azaltmaq üçün işin həcmini artırmağı təklif edir","İşçi ətrafına həmfikirləri toplayaraq müəssisədəki şəraitdən narazılığını bildirir","İşçi problemi həll etmək üçün bir qrup işə götürür","Menecer tabeliyində olanlardan müəyyən vəzifələri yerinə yetirməyi tələb edir","İşçi problemi həll etmək"],"answer":3},{"id":20,"question":"McClellandın motivasiya nəzəriyyəsinə görə insan ehtiyaclarından hansı əsasdır?","options":["Uğur","Pul","Nailiyyətlər","Azadlıq","Təhlükəsizlik"],"answer":0},{"id":21,"question":"Liderlik tərzini nə müəyyənləşdirmir?","options":["Komandanın qarşısında duran vəzifələrin xarakteri","Komandanın inkişaf səviyyəsi","Hökumətin tələbləri","Rəhbərin şəxsiyyəti","Komandanın maraq dairəsi"],"answer":2},{"id":22,"question":"Douglas McGregor öz tədqiqatlarında deyir:","options":["Tabeliyində olanın nə və necə edəcəyi rəisdən asılı deyil","Tabeliyində olanların davranışına rəhbər heç bir şəkildə təsir etmir","Tabeliyində olanlar rəhbərliyin onları davranmağa məcbur etdiyi şəkildə davranırlar","Komandanın maraq dairəsi","Rəhbərliyin davranışı birbaşa tabeliyində olanların davranışından asılıdır"],"answer":2},{"id":23,"question":"Hansı ənənəvi liderlik üslubları Makqreqorun təsvir etdiyi X və Y iki əks mövqe ilə əlaqələndirilə bilər?","options":["X nəzəriyyəsi – liberal üslub, Y nəzəriyyəsi – demokratik","X nəzəriyyəsi – demokratik üslub, Y nəzəriyyəsi – avtoritar","X nəzəriyyəsi – avtoritar üslub, Y nəzəriyyəsi – demokratik","X nəzəriyyəsi – liberal üslub, Y nəzəriyyəsi – demokratik","X nəzəriyyəsi – avtoritar üslub, Y nəzəriyyəsi – liberal"],"answer":2},{"id":24,"question":"Liderin avtokrata çevrilməsi hansı şəraitdə mümkündür?","options":["Rəhbərin şəxsi keyfiyyətləri onun tabeliyində olanlardan aşağıdırsa","Rəhbərin özünün lazımi səviyyədə biliyi və peşə hazırlığı yoxdursa","Rəhbərin özünün lazımi səviyyədə biliyi yoxdursa","Bütün variantlar düzgündür","Mədəni səviyyəsi aşağı olan aşağı ixtisaslı işçiləri idarə etməli olarsa"],"answer":3},{"id":25,"question":"Hansı lider vəziyyətdən asılı olaraq davranışını dəyişməyi bacarmalı və emosional cəhətdən sabit olmalıdır?","options":["Demokrat","Avtokrat","Liberal","Qeyri-rəsmi","Situativ"],"answer":0},{"id":26,"question":"Liberal idarəetmə metodu hansı vəziyyətdə uyğundur?","options":["Hərbi sahədə","Maşınqayırma sahəsində","Sənayedə","Bütün variantlar düzgündür","Elmi tədqiqatlar sahəsində"],"answer":4},{"id":27,"question":"Robert Blake və Jane Mouton liderlik üslublarının təsnifatını idarəetmə şəbəkəsi şəklində təqdim etdilər. Şəkildə x oxu nəyi göstərir?","options":["İstehsal üçün narahatlıq dərəcəsi","Tabeliyində olanların iş şəraitindən məmnunluq səviyyələri","Rəhbərlikdən tələblərin səviyyələri","Bir şəxsə qayğı dərəcəsi","Tələblərin səviyyələri"],"answer":0},{"id":28,"question":"Fidlerin fikrincə, liderin davranışına hansı amil təsir etmir?","options":["Problemin strukturu","Daxili siyasət","Tabeliyində olanlarla münasibətlər","Xarici siyasət","Rəsmi səlahiyyətlər"],"answer":3},{"id":29,"question":"Bir təşkilatda idarəetmənin effektivliyinin meyarı deyil:","options":["İşçilərin öz fəaliyyətlərinin nəticələrindən razılıq dərəcəsi","Texniki-iqtisadi göstəricilər","Mənfəət və idarəetmə xərclərinin nisbəti","Təşkilat rəhbərinin əmək haqqı səviyyəsi","Sosial-iqtisadi göstəricilər"],"answer":3},{"id":30,"question":"İdarəetmə nəzəriyyəsində liderlik kimi müəyyən edilə bilər...","options":["fərdlərə və insan qruplarına təsir etmək bacarığı","münaqişədə qələbə","təşkilatın iş şəraiti","sosial-iqtisadi göstəricilər","menecerin əmək haqqının məbləği"],"answer":0},{"id":31,"question":"Avtoritar idarəetmə üslubunun bir atributu...","options":["Təşəbbüs","Qeyri-rəsmi kommunikasiyaların üstünlük təşkil etməsi","Qeyri-rəsmi kommunikasiyalar","Səlahiyyətlərin mərkəzsizləşdirilməsi","Direktivlik"],"answer":4},{"id":32,"question":"Əsas nəzarət funksiyaları","options":["Təşkilat, motivasiya, nəzarət","Planlaşdırma, nəzarət","Planlaşdırma, təşkilatlanma, motivasiya, nəzarət","Təşkilat, motivasiya","Motivasiya"],"answer":2},{"id":33,"question":"Qərar qəbul edərkən kompromis nədir?","options":["Audit yolu ilə, bütün maraqlı tərəflərin fikirlərini nəzərə alaraq qərarlar qəbul etməklə","Arzuolunmazları azaltmaq üçün bir sahədə faydaların azaldılması","İki işçi arasında yaranan mübahisə nəticəsində müəyyən ortalamanın qurulması","Digərində nəticələr","Faydaların azalması"],"answer":2},{"id":34,"question":"Mükafat valentliyi nədir?","options":["nizamsızlıq","dəyər və ya prioritet ölçüsü","fərdi diqqət","açıqlıq","diqqətsizlik"],"answer":1},{"id":35,"question":"“Daxili mükafatlar” kateqoriyasına nə daxildir","options":["Karyera","Daxili sülh","Ətraf mühitin tanınması","İşin özü","Maaş"],"answer":3},{"id":36,"question":"Bir mütəxəssisin səlahiyyəti nəyə əsaslanır?","options":["xüsusi ekspert bilik, bacarıq və təcrübəyə malik olma","əmək kollektivi üzvlərinin fəaliyyətinə daimi nəzarətin həyata keçirilməsinə dair","istehsalın səmərəliliyi məsələlərinə xüsusi diqqət yetirmək","istehsalın səmərəliliyinə","qarşılıqlı yardım üçün"],"answer":0},{"id":37,"question":"Hansı liderin şəxsi üslubu qrupla münasibətlərə daha çox təsir edir?","options":["avtoritet","güc","avtoritar","demokratik","praqmatik"],"answer":3},{"id":38,"question":"Ətraf mühitin hansı keyfiyyətləri demokratik liderə daha yaxındır?","options":["şəxsi sədaqət","güc","həmfikirlik, qarşılıqlı anlaşma, məsələyə maraq","qərar qəbulunda qeyri-sabitlik","çeviklik"],"answer":2},{"id":39,"question":"Liderlik nəzəriyyəsində “inteqrativ funksiya” anlayışı nə deməkdir?","options":["səlahiyyətlərin verilməsi","güc və səlahiyyət","komandanın tabeçiliyi","həmfikirləri liderin proqramı ətrafında toplamaq","təşkilati problemləri həll etmək bacarığ"],"answer":3},{"id":40,"question":"Biznesdə yenilikçi liderin xüsusiyyətləri hansılardır?","options":["strateji düşüncə","əzmkarlıq","manevr etmək bacarığı","başqalarının təşəbbüsünü qəbul etmək","deyilənlərin hamısı"],"answer":4},{"id":41,"question":"Avtoritar idarəetmə rejimini xarakterizə edən nədir?","options":["tabeliyində olanlar öz rəhbərlərindən tam və qeyd-şərtsiz asılıdırlar","menecer istənilən fövqəladə səlahiyyətlər hüququnu özündə saxlayır","menecer tam səlahiyyətə malikdir","aşağıda deyilənlərin hamısı doğrudur","tabeliyində olanların öz fikirlərini bildirmək imkanı yoxdur"],"answer":3},{"id":42,"question":"Demokratik idarəetmə rejimini xarakterizə edən nədir?","options":["işçilər öz rəhbərlərindən tamamilə və tamamilə asılıdırlar","menecerin gücdən istifadə etmək üçün heç bir maneəsi yoxdur","menecer bütün qərarları qəbul etmək hüququnu özündə saxlayır","tabeliyində olanlar idarəetmə üsullarına nəzarəti həyata keçirirlər","tabeliyində olanların öz fikirlərini bildirmək imkanı yoxdur"],"answer":3},{"id":43,"question":"Zəif, təşəbbüskar olmayan rəhbərlik rejimi üçün nə xarakterik deyil?","options":["tabeliyində olanlar rəhbərdən daha çox gücə malikdir","liderin/menecerin real gücü yoxdur","iş yerində fəaliyyət üçün dəqiq müəyyən edilmiş məqsədlər yoxdur","menecerin gücünün əsassız olması","tabeliyində olanların rəhbərə öz fikrini bildirmək imkanı yoxdur"],"answer":4},{"id":44,"question":"Böyük komandada məsul rəhbər vəzifəyə təyin olunanda liderin hansı şəxsi xüsusiyyətləri maksimum əhəmiyyət kəsb edir?","options":["avtoritar meyllər","təhsil səviyyəsi","peşəkar nailiyyətlər","özünü həyata keçirmə","menecerin gücdən istifadə etmək"],"answer":2},{"id":45,"question":"İnzibati idarəetmə üsulları nəyə əsaslanır?","options":["cərimələr haqqında","işçilərin sosial-məişət şəraitinə təsiri haqqında","idarəetmə obyektlərinin iqtisadi maraqları üzrə","menecerin gücdən istifadə etməyə","qanunvericilik və normativ xarakterli aktlar haqqında"],"answer":4},{"id":46,"question":"Ümumi idarəetmə üsulları hansılardır?","options":["inzibati, iqtisadi və sosial-psixoloji","şəbəkə və balans","təkrar istehsal və tənzimləyici","təkrar istehsal və marketinq","qanunvericilik və tənzimləyici"],"answer":0},{"id":47,"question":"Özünü idarəetmə nədir?","options":["rəhbərin şəxsi işinin təşkili","qanunvericilik və tənzimləyici","sistemin öz fəaliyyətini planlaşdırmaq və təşkil etmək bacarığı və qabiliyyəti","idarəetmə","menecerin fəaliyyətində müstəqillik"],"answer":0},{"id":48,"question":"Sosial-psixoloji idarəetmə üsulları nəyə əsaslanır?","options":["şüura və sosial şəraitə təsiri haqqında","qanunvericilik aktları haqqında","qanunvericilik və normativ xarakterli aktlar haqqında","mənəvi-psixoloji iqlim haqqında","işçilərin maddi marağı haqqında"],"answer":0},{"id":49,"question":"Bir qrup insana təsir etmək, onların işini istiqamətləndirmək və təşkil etmək qabiliyyətinə malik olan şəxs:","options":["formal rəhbər","nüfuzlu işçi","qeyri-rəsmi lider","İşgüzar liderlik","yenilikçi lider"],"answer":0},{"id":50,"question":"Hansı tərif intizamın əsas məqsədlərini daha dolğun şəkildə əks etdirir?","options":["işçilərin gələcəkdə davranışının proqnozlaşdırılması","başa düşmək, təşkilatdakı insanların davranışını proqnozlaşdırmağı öyrənmək, həmçinin onu idarə etmək","insanları idarə etmə bacarıqlarına yiyələnmək","kadrların hazırlanması və inkişafı","müəyyən şəraitdə şəxslərin hərəkətlərinin səbəblərini izah etmək"],"answer":1},{"id":51,"question":"Təşkilati davranış nəzəriyyəsinin inkişafının ilk mərhələsinin adı nədir (XX əsrin 20-30-cu illəri):","options":["mədəni","davranış","sosial qrup davranış normalarının mərhələsi","klassik","insan münasibətlərinin idarə edilməsi"],"answer":3},{"id":52,"question":"Təşkilati davranış elmi bir intizam kimi formalaşmışdır:","options":["60-70 yaş. XX əsr","40-60 yaş. XX əsr","20-30 il. XX əsr","30-40 yaş. XX əsr","70-90 il. XX əsr"],"answer":1},{"id":53,"question":"Bərabərlik və ədalət nəzəriyyəsinin mahiyyəti:","options":["bütün işçilər üçün maddi həvəsləndirmələr","işçinin fərdi imkanlarının nəzərə alınması","müxtəlif səviyyələrdə işçilərin ehtiyaclarının ödənilməsi","digər işçilərin səyləri ilə müqayisədə şəxsin səylərinin ədalətli qiymətləndirilməsi","bütün işçilər üçün əlverişli iş şəraitinin yaradılması"],"answer":3},{"id":54,"question":"Təşkilati davranış səviyyəsində qərar qəbulu aşağıdakı kimi görünür:","options":["işçilərin inkişafı üçün şərait","rəhbərə inam şərti","işçilərin fərdi imkanlarını nəzərə almaq bacarığı","problemlərin həllinə yaradıcı yanaşmanın mümkünlüyü","həm təşkilat mühitini, həm də təşkilatın fəaliyyətini müəyyən edən təşkilati davranışın idarə edilməsinin əsas mexanizmi"],"answer":4},{"id":55,"question":"\"Təşkilati Davranış\" elmi intizamının ən tam və düzgün xüsusiyyətlərini vurğulayın:","options":["insanların və qrupların davranışının makrohadisələr səviyyəsində idarə olunması üçün nəzəri yanaşma və konsepsiyaları həyata keçirir","təşkilatda insanların və qrupların davranışlarını idarə etmək üçün tətbiqi yanaşmaları daha çox inkişaf etdirir və təmin edir","insanların və qrupların davranışının makro səviyyədə idarə edilməsinə dair nəzəri yanaşma və konsepsiyaları daha çox işləyib hazırlayır və təmin edir","insanların və qrupların davranışlarının mikro səviyyədə idarə edilməsi fenomenləri ilə maraqlanır","insanların və qrupların davranışlarının səbəblərini təhlil etmək üçün praktiki və tətbiqi yanaşmalar hazırlayır"],"answer":2},{"id":56,"question":"Təşkilatın ehtiyaclarının və işçilərin ehtiyaclarının boğulma dərəcəsi daha çox səciyyələndirir:","options":["təkmil təlim proqramlarının mövcudluğu","təşkilatda kommunikasiyaların xarakteri","təşkilatın missiyası","təşkilati mühit","təşkilatda münaqişənin səviyyəsi"],"answer":3},{"id":57,"question":"Niyə səlahiyyətlərinizi digər menecerlərə verirsiniz?","options":["“Qrup” iş tərzini saxlamaq","İşçilərin ixtisaslarını yoxlamaq","Sadalananların hamısı","Mürəkkəb bir problemin optimal həlli üçün","İşçilərin sertifikatlarını yoxlamaq üçün"],"answer":3},{"id":58,"question":"Hansı yanaşma tanınmış idarəetmə məktəblərinə aid deyil?","options":["Yeni İqtisadi Siyasət","İnsan münasibətləri","Kollektiv idarəetmə","İdarəetmə","Elmi idarəetmə"],"answer":0},{"id":59,"question":"Təşkilatda hansı davranış modeli aqressiv düşmən psixoloji atmosferdə ifadə olunan, xüsusilə şaquli qütbləşmədə özünü açıq şəkildə göstərən münaqişə yaradan fonun olması ilə xarakterizə olunur:","options":["hər iki tərəfdən “qazan-qazan” modeli","“qalib” modeli","“qazan-itir” modeli","hər iki tərəfdən “qazan-uduz” modeli","“məğlub” modeli"],"answer":3},{"id":60,"question":"Hansı müddəa təşkilatda rabitə funksiyasını kifayət qədər tam xarakterizə edir:","options":["kommunikasiyalar təşkilatda insanların qarşılıqlı uyğunlaşmasını asanlaşdırır","ünsiyyət qrup üzvləri arasında məlumat mübadiləsidir","kommunikasiya - qəbul edilən qərarların keyfiyyətini yüksəldən, qarşılıqlı anlaşma məqsədi ilə məlumatın bir şəxsdən digərinə və ya insanlar qruplarına çatdırılmasıdır","ünsiyyət təşkilat üzvlərinin motivasiyasıdır","kommunikasiyalar təşkilati davranışın idarə edilməsi üslubunu həyata keçirir"],"answer":2},{"id":61,"question":"Kommunikasiya prosesindən məmnunluq olduqca yüksək olduğu halda, bütün qrup üzvlərinə sərbəst məlumat mübadiləsinə imkan verən formal lideri olmayan kommunikativ aktiv struktur deyilir:","options":["təkər","çoxkanallı rabitə şəbəkəsi","zəncir","dairə","təkan"],"answer":1},{"id":62,"question":"Bir qrup və ya təşkilatda bir səviyyədən digərinə keçən ünsiyyət axını. aşağıdan yuxarıya deyilir:","options":["enən","təsirli","əməliyyat","üfüqi","yüksələn"],"answer":4},{"id":63,"question":"Təşkilatda yuxarı məlumatın məqsədini müəyyənləşdirin:","options":["yaradıcılıq məsələlərini səmərəli həll etməyə imkan verir","informasiyanın təhrif dərəcəsini azaldır","işçilərin öz nöqteyi-nəzərindən cari problemlər və iş nəticələri barədə məlumat verir","iştirak edən şəxslərin müstəqilliyini və məsuliyyətini artırır birgə fəaliyyət","qəbul edilən qərarların səmərəliliyini artırır"],"answer":2},{"id":64,"question":"Bir təşkilatda qeyri-rəsmi ünsiyyətin əsas funksiyasını müəyyənləşdirin:","options":["kənar şəxslərin koalisiyalarda birləşdirilməsi vasitəsi","informasiyanın manipulyasiyası","kadrların maraq və ehtiyaclarını ifadə edən əks əlaqə mexanizmi","menecerin fəaliyyətinin qiymətləndirilməsi","işçilərin narahatlığının artmasına səbəb olur"],"answer":2},{"id":65,"question":"Qrup davranışına və fərdi davranış səviyyəsinə nəzarət etmək üçün xarici mexanizm aşağıdakılar vasitəsilə fəaliyyət göstərir:","options":["xüsusi qrupların dəyərləri","təşkilat işçilərinin peşəkar və şəxsi inkişafı","təşkilat mədəniyyəti və bu təşkilatda həyata keçirilən rəsmi və qeyri-rəsmi münasibətlər sistemi","təşkilatda problemli vəziyyətlərin həlli","işçilərin fəaliyyətinin qiymətləndirilməsi"],"answer":2},{"id":66,"question":"Qrupların davranışını və təşkilatda fərdi davranışı idarə etmək üçün daxili mexanizm aşağıdakılar vasitəsilə həyata keçirilir:","options":["təşkilatın missiyasının həyata keçirilməsi","kommunikasiya axınlarının idarə edilməsi","qrupdakı şəxsiyyətlərarası davranışa təsir edən mənlik imicinə təsir vasitəsilə özü haqqında sabit fikirlər sistemi","işçilərin fəaliyyətinin qiymətləndirilməsi","işçilərin təlim proqramlarının həyata keçirilməsi"],"answer":2},{"id":67,"question":"Joseph Luft və Harry Ingram (Cohari Window) tərəfindən hazırlanmış təşkilati davranışın idarə edilməsi modelinin məqsədi:","options":["başqa şəxsin manipulyasiyası","işçinin şəxsi və peşəkar inkişafı","təşkilati davranışda qarşılıqlı anlaşmaya nail olmaq","davranış nümayişi","davranışın qoruyucu mexanizmlərinin aktivləşdirilməsi"],"answer":2},{"id":68,"question":"Təşkilati davranışın fərdi səviyyəsinə nəzarət etmək üçün mühüm mexanizm:","options":["işin vacibliyi hissi","insanın fərdi xüsusiyyətlərini nəzərə almaq","işçilərin fəaliyyətinin qiymətləndirilməsi","peşə fəaliyyətinin məqsəd və ya vəzifəsini müəyyən etmək","maddi və qeyri-maddi həvəsləndirmələr"],"answer":3},{"id":69,"question":"İstənilən idarəetmə modelində əsas amildir","options":["Maliyyə","Təşkilati məqsədlər","İstehsal vasitələri","Xalq","İdarəetmə strukturu"],"answer":3},{"id":70,"question":"Aşağıdakı üsul idarəetmə qərarlarının səmərəliliyini artırmağa kömək edir:","options":["sınaq","söhbətlər","müxtəlif variasiyalarda beyin həmləsi üsulu","sosiometriya","müşahidələr"],"answer":2},{"id":71,"question":"Klassik idarəetmə məktəbinin məqsədi yaratmaq idi","options":["Əmək məhsuldarlığının stimullaşdırılması üsulları","Mədəniyyət qrupu","Universal nəzarət prinsipi","İşçilər üçün iş şəraiti","Əməyin standartlaşdırılması üsulları"],"answer":2},{"id":72,"question":"E.Şeyn təşkilati strukturun təhlilinin neçə səviyyəsini təklif etmişdir:","options":["5","1","2","3","4"],"answer":3},{"id":73,"question":"Əks mədəniyyəti müəyyənləşdirin:","options":["hər hansı sosial və ya demoqrafik qrupun mədəniyyəti","əmək kollektivində şəxsiyyətlərarası münasibətlər mədəniyyəti","hakim təşkilat mədəniyyətinə qarşı çıxan mədəniyyət","idarəetmə üsulları və liderlik üslubu ilə xarakterizə olunan idarəetmə mədəniyyəti","işçilərin əksəriyyətinin paylaşdığı mədəniyyət"],"answer":2},{"id":74,"question":"Təşkilati davranış nöqteyi-nəzərindən təşkilatda dəyişikliklərin idarə edilməsində əsas şey:","options":["yeni texnologiyaların tətbiqi","yeni planlaşdırma sisteminə keçid","işçilərin yeniliyə qarşı müqavimətini aradan qaldırmaq","təşkilatın yenidən qurulması","işçilərə məlumat ötürmək"],"answer":2},{"id":75,"question":"Qeyri-rəsmi təşkilat aşağıdakı kimi müəyyən edilir:","options":["yeni planlaşdırma sisteminə keçid","təşkilatdakı insanların faktiki davranışı, onların bir-biri ilə əlaqələri və qarşılıqlı əlaqələri","təşkilatda dəqiq təşkilati strukturun olmaması","mehriban insanlar arasında münasibətlər","vergi orqanında qeydiyyatdan keçməmiş təşkilat"],"answer":4},{"id":76,"question":"Təşkilati davranışda aşağıdakı aspektlər fərqləndirilir:","options":["nəsillər arasında münasibətlər","menecer və lider arasındakı münasibətlər","bütövlükdə sistemin davranışı və insanların davranışı","menecerlər və müştərilər arasında münasibətlər","həmkarlarının davranışı"],"answer":2},{"id":77,"question":"Motivasiya və stimullaşdırma aşağıdakı kimi əlaqələndirilir:","options":["bir-birindən asılı olmayan","əməkdaşlıq etmək","sinonimdir","partnuyorluq","qarşılıqlı əlaqə"],"answer":4},{"id":78,"question":"Müəyyən bir funksiyanın uzunmüddətli icrası üçün yaradılmış qrupa deyilir:","options":["istehsal","funksional","daimi","partnuyorluq","maraqlar qrupu"],"answer":1},{"id":79,"question":"Rol davranışı zamanı münaqişə yaranır:","options":["rol gözləntilərinə kifayət qədər uyğun gəlmir","aşkar olmayan","rol gözləntiləri ilə açıq şəkildə ziddiyyət təşkil edir","rol gözləntilərinə cavab verir","qeyri-müəyyən"],"answer":2},{"id":80,"question":"Münaqişənin mövzusu:","options":["məqsədlərə çatmaq üçün maneə","münaqişə tərəflərinin hər birinin iddia etdiyi","qeyri-müəyyən münasibətlər","maraqların fərqliliyi.","tərəflər arasında ixtilafın səbəbi olan obyektiv mövcud və ya xəyali problem"],"answer":4},{"id":81,"question":"Qruplararası münaqişənin təzahürlərinə aşağıdakılar daxildir:","options":["müxtəlif qruplar arasında toqquşmalar","qruplar arasında birliyin gücləndirilməsi","tərəflərin mövqelərinin qeyri-müəyyənliyi","qarşılıqlı əlaqənin artması","maraqların fərqliliyi"],"answer":0},{"id":82,"question":"Niyə birbaşa məcburetmə və cəza qorxusu üsulları tədricən sosial məcburetmə üsulları ilə əvəz olunur.","options":["Məcburiyyət mexanizmi artıq istehsalın inkişafını təmin etmək","Böyük heyət saxlamaq sərfəli deyil onlardan səmərəli istifadə edə bilən işçilər","Bu, işçilərə sivil münasibət deyildi","Fəhlə hərəkatı işçilərin istehsalın inkişafını dayandırmaq üçün bilavasitə məcburiyyətdən müəyyən müdafiəsinə nail olmuşdur","Effektiv şəkildə bacara bilən menecer hazırlamaq çətindir işçilərin birbaşa məcburiyyətdən daha çox müdafiəsindən istifadə"],"answer":0},{"id":83,"question":"Təşkilatda səlahiyyətin əsası:","options":["menecerin səlahiyyətləri","rəhbərin səlahiyyəti","məcburiyyət, resurslar, könüllü tabeçilik","rəhbərliyin əmr və göstərişləri","könüllü təqdimat"],"answer":2},{"id":84,"question":"Bir təşkilatda gücə ehtiyac aşağıdakılarla müəyyən edilir:","options":["hakimiyyət təşkilatı təcrid etməyə xidmət edir","şəxsiyyəti sıxışdıraraq hakimiyyət təşkilatı təcrid etməyə xidmət edir","hakimiyyət qeyri-mütəşəkkilliyə gətirib çıxarır","hakimiyyət təşkilati prinsipdir","şəxsiyyəti sıxışdırmaq üçün güc mövcuddur"],"answer":3},{"id":85,"question":"Hansı qeyri-rəsmi proqnozlaşdırma metodu ən dəyərli məlumat verir?","options":["Sənaye casusluğu","Vizual məlumat","Qlobal şəbəkələr haqqında məlumat","Yazılı məlumat","Şifahi məlumat"],"answer":0},{"id":86,"question":"Ünsiyyət prosesini etibarlı edən budur:","options":["jestlər","deşifrə olunmuş mesaj","alıcının olması","əks əlaqə","alınan mesaj"],"answer":3},{"id":87,"question":"Təşkilati davranışın öyrənilməsi üçün ən əhəmiyyətliləri bunlardır:","options":["şəxslərlərarası ünsiyyət","şaquli və diaqonal kommunikasiyalar","rəsmi və qeyri-rəsmi kommunikasiyalar","texniki vasitələrdən istifadə etməklə həyata keçirilən rabitə","şaquli, üfüqi və diaqonal kommunikasiyalar"],"answer":0},{"id":88,"question":"Maslowun motivasiya addımları bunlardır","options":["Sosial ehtiyac və təhlükəsizlik ehtiyacı","Əsas ehtiyaclar, sosial ehtiyac","Sosial ehtiyac","İnkişaf və tanınma ehtiyacı","İnkişaf və tanınma ehtiyacı, sosial ehtiyac və təhlükəsizlik ehtiyacı, əsas ehtiyaclar"],"answer":4},{"id":89,"question":"Bir insanın hərəkət və hərəkətlərinin qəbul edilən səbəbi aşağıdakı kimi müəyyən edilir:","options":["məqsəd","missiya","tapşırıq","motiv","taktika"],"answer":3},{"id":90,"question":"Hər hansı menecerin yerinə yetirməli olduğu funksiyaların həyata keçirilməsi:","options":["taktika","planlaşdırma","idarəetmə","missiya","məqsəd"],"answer":2},{"id":91,"question":"Bir təşkilatın həyat dövrü aşağıdakılarla xarakterizə olunur:","options":["məhsulun planlaşdırma müddəti","baş vermə müddəti","təşkilatın fəaliyyət göstərdiyi vaxt","məhsulun tanıtım müddəti","təşkilatın fəaliyyət mərhələlərindən keçdiyi vaxt"],"answer":4},{"id":92,"question":"Təşkilatın profilini və ixtisasını müəyyən edən funksional fəaliyyət sahələri:","options":["təşkilatın dəqiq funksiyaları","təşkilatın qeyri-spesifik funksiyaları","təşkilatın əsas funksiyaları","təşkilatın funksiyaları","təşkilatın konkret funksiyaları"],"answer":2},{"id":93,"question":"İşçi heyəti üçün dəyərli olan və onların cari ehtiyaclarının ödənilməsi ilə əlaqəli fəaliyyətin yekun və ya əlavə məhsulu:","options":["əmək haqqı","vaxtı","təkminləşdirmə","təcrübə","münaqişə"],"answer":0},{"id":94,"question":"İşçinin şəxsiyyəti səviyyəsində özünü göstərən və müxtəlif rol mövqelərindən qaynaqlanan təşkilati münaqişə növü:","options":["beynəlxalq","şöbədən kənar","siyasi","rol oyunu","şöbədən daxili"],"answer":3},{"id":95,"question":"Dörd Likert idarəetmə sistemi menecerləri aşağıdakı kimi xarakterizə edir:","options":["bütün variantlar","vtoritar, liberal, xeyirxah avtoritar, məsləhətçi, burada menecerlər tabeliyində olanlara əhəmiyyətli, lakin tam etibar etmirlər","avtoritar, liberal, demokratik, müsbət avtoritar","istismarçı-avtoritar, xeyirxah avtoritar, menecerlərin tabeçiliyində olanlara əhəmiyyətli, lakin tam olmayan etibar göstərdiyi məsləhət işçilərin bir çox qərarlarda iştirak etdiyi məsləhətçi","istismarçı avtoritar, xeyirxah avtoritar, menecerlərin tabeçiliyində olanlara əhəmiyyətli, lakin tam etibar etmədiyi məsləhətçi liberal"],"answer":3},{"id":96,"question":"Delphi metodu aşağıdakıları nəzərdə tutur:","options":["başqalarının uğurlu hərəkətlərini təqlid etmək","təşkilatlarda fərdlərin və qrupların öyrənilməsi","sərbəst müzakirə prosesində ideyaların yaranması","bir sıra sorğular vasitəsilə alternativ həllərin yaradılması","işçi qüvvəsinin müxtəlifliyini ön planda tutmaq"],"answer":3},{"id":97,"question":"Maraqlı tərəflərin fərqli üstünlükləri olduğu hallarda birgə qərarın hazırlanması prosesi:","options":["idarəetmə","münaqişə","danışıqlar","rol oyunu","görüş"],"answer":2},{"id":98,"question":"Gözləmə nəzəriyyəsinin müəllifi:","options":["K. Alderfer","K. Davis","V. Vroom","R. House","A.Maslou"],"answer":2},{"id":99,"question":"Təşkilatda cins, irq, etnik mənsubiyyət, yaş və fiziki qabiliyyət baxımından fərqlər aşağıdakı kimi müəyyən edilə bilər:","options":["demoqrafik fərqlər","sosial müxtəliflik","işçi qüvvəsinin müxtəlifliyi","etnoqrafik fərqlər","təşkilatlararası fərqlər"],"answer":2},{"id":100,"question":"Fərdi davranışı motivasiya edə biləcək müxtəlif ehtiyacları təsvir edən nəzəriyyələr:","options":["atribut","motivasiyalar","prosessual","mənalı","məcburiyyət"],"answer":3},{"id":101,"question":"Planlaşdırılan dəyişiklik strategiyasına aşağıdakılar daxil deyil:","options":["məcburiyyət","atribut","kortəbii dəyişiklik","səlahiyyətlərin bölünməsi","rasional inam"],"answer":2},{"id":102,"question":"Təşkilatda hər hansı dəyişiklik müqavimətə səbəb olurmu?","options":["yox, heç biri deyil, yalnız ənənələri məhv edənlər","effektiv idarəetmə ilə heç bir səbəb yoxdur","yalnız effektiv idarəetməyə təsir edir","yalnız tabeliyində olanlara səbəb olur","demək olar ki, bütün hansı"],"answer":0},{"id":103,"question":"Dəyişiklik təşəbbüsü tabeliyində olanlardan olarsa, təşkilat rəhbərinin hərəkətləri:","options":["yalnız effektiv idarəetməyə təsir etmək","tabeliyində olanların təşəbbüsünü hər cür təşviq etmək","təşəbbüsü söndürmək","bu dəyişikliklərə görə kredit götürmək","təklif olunan dəyişikliyi təhlil edib qərar qəbul etmək"],"answer":4},{"id":104,"question":"Klassik idarəetmə üslublarının müəllifidir","options":["K. Levin","William Ouchi","R. Likert","R. Blake və J. Mouton","Fayol"],"answer":0},{"id":105,"question":"Fəaliyyətləri əlaqələndirmək üçün müxtəlif şöbələr arasında məlumat mübadiləsi rabitə növüdür (növü):","options":["xarici mühitlə mübadilə","diaqonal","şaquli","daxili mühitlə mübadilə","üfüqi"],"answer":4},{"id":106,"question":"Hakimiyyətin menecerin əlində mərkəzləşdirilməsi, bu hansı idarəetmə tərzinə aiddir?","options":["liberal","avtoritar","demokratik","bürokratik","bütün cavablar doğrudur"],"answer":1},{"id":107,"question":"Duqlas Makqreqorun “X və Y nəzəriyyəsi”-nə istinad edir:","options":["liberal-icazə verən","demokratik","avtoritet","idarəedici","avtoritar"],"answer":4},{"id":108,"question":"Liderin gücünə, əmr vermək hüququna əsaslanan üsullar:","options":["avtoritar","rəsmi-praqmatik","təşkilati və inzibati","demokratik","avtoritet"],"answer":2},{"id":109,"question":"Hershey və Blanchard-ın situasiya liderlik modeli aşağı hazırlıq səviyyəsi olan tabeçiliyində olanlar üçün aşağıdakı liderlik tərzini təklif edir:","options":["“satış” üslubu","“demokratik” üslubu","“təvəkkül” üslubu","“cəlb edən” üslub","“təqdim etmə” üslubu"],"answer":4},{"id":110,"question":"Rəhbərliyin rolu aşağıdakıları təmin etməkdir:","options":["faydalı dəyişikliklər","demokratik üslubu","əməliyyatın sabitliyi","icra zəmanətləri","əməliyyatın sabitliyi"],"answer":0},{"id":111,"question":"“X və Y” nəzəriyyəsinin müəllifi kimdir?","options":["F. Teylor","K. Levin","R. Likert","Duqlas Makqreqor","R. Blake və J. Mouton"],"answer":3},{"id":112,"question":"Üç qərar vermə nəzəriyyəsindən hansı ən müasirdir?","options":["bütün variantlar","Z","onlardan biri deyil","X","Y"],"answer":1},{"id":113,"question":"Qrup üzvlərinin komanda işindən razı qalma dərəcəsi və onu davam etdirmək perspektivinin cəlbediciliyi:","options":["qrup münasibətləri","qrupun zəifliyi","qrup birliyi","qrup davranışı","qrupun uğuru"],"answer":2},{"id":114,"question":"Şəxsiyyətin fitri keyfiyyət və xüsusiyyətlərinə uyğun olaraq formalaşdığı və inkişaf etdiyi nəzəriyyə, sosial mühit bunda xüsusi rol oynamır:","options":["Sosiolojiləşdirmə","S. Freydin psixoanalitik nəzəriyyəsi","K. Yunqun idon nəzəriyyəsi","S. Freydin idon nəzəriyyəsi","Biolojiləşmə"],"answer":4},{"id":115,"question":"Motivasiyanın məzmun nəzəriyyələri əsasən:","options":["şəxsiyyət xüsusiyyətləri","ehtiyaclar","təşkilati idarəetmə","davranış qabiliyyətləri","qrup davranışı"],"answer":1},{"id":116,"question":"Digər insanlarla lazımi əlaqələr qurmaq və saxlamaq bacarığı, yəni qarşılıqlı anlaşmaya nail olmaq, vəziyyəti və ünsiyyət mövzusunu aydın şəkildə başa düşmək:","options":["təşkilati idarəetmə","davranış qabiliyyətləri","şəxsiyyət xüsusiyyətləri","kommunikativ səriştə","liderlik xüsusiyyətləri"],"answer":3},{"id":117,"question":"Problemi həll edərkən işin maraqları mümkün şəxsi fikir ayrılıqlarından daha əhəmiyyətli olduqda ünsiyyət növü:","options":["sosial ünsiyyət","manipulyativ ünsiyyət","şəxsiyyət xüsusiyyətləri","işgüzar ünsiyyət","formal-rol rabitəsi"],"answer":3},{"id":118,"question":"İfaçılar yaxşı, bəzən rəhbərdən daha yaxşı olduqda, işin incəliklərini başa düşdükdə və ona yenilik və yaradıcılıq gətirə bildikdə, adətən aşağıdakılardan istifadə olunur:","options":["demokratik liderlik üslubu","avtoritar liderlik tərzi","avtoritet liderlik tərzi","dominant liderlik tərzi","məsləhətçi liderlik üslubu"],"answer":0},{"id":119,"question":"Şəxsiyyətin oynadığı rolun ziddiyyətli qeyri-müəyyənliyindən yaranan münaqişə: bir tərəfdən, reallıqda, digər tərəfdən, şəxsiyyətin özünü qavrayışda:","options":["roldaxili","şəxsi-rol","formal-rol rabitəsi","qruplararası","interrol"],"answer":0},{"id":120,"question":"Münaqişə obyektlərinə biganə qalan və əsasən motivlərə əsaslanan münaqişələr aşağıdakılardır:","options":["təşkilati münaqişələr","sosial münaqişələr","latent münaqişələr","psixoloji konfliktlər","emosional münaqişələr"],"answer":4},{"id":121,"question":"Hansı tərif təşkilati mədəniyyətin mahiyyətini daha dəqiq əks etdirir:","options":["təşkilat mədəniyyəti – kompleks ən sabit və uzunömürlüdür:","təşkilat mədəniyyəti təşkilatdakı atmosfer və ya sosial iqlimdir: -təşkilat, üzvlərin əksəriyyəti tərəfindən paylaşılan bir sistemdə özünü göstərir","təşkilat mədəniyyəti kollektiv əsas inancların nümunəsidir: -mədəni dəyərlərin təşkili və istifadə olunan ümumi davranış normaları","təşkilat mədəniyyəti həyatın və inkişafın məhsuludur:","təşkilat mədəniyyəti tanınan və paylaşılan dəyərlər, inanclar: -qavrayışlar, normalar, artefaktlar və davranışlar -xarici dəyişikliklərə uyğunlaşma problemlərini həll edərkən bir qrup tərəfindən əldə edilir -dəyərli və yeniyə ötürülə bilən mühit və daxili inteqrasiya -qrup üzvləri -təşkilatın mövcud xüsusiyyətlərinin vaxtı"],"answer":3},{"id":122,"question":"U. Ouchinin “Z” nəzəriyyəsində deyilir:","options":["Fiziki və əqli gücün əməyə sərf edilməsi təbiidir","Adi insanda işləməyə daxili nifrət yaranır və o, hər hansı bir şəkildə bundan yayınmağa çalışır","Şərait münasib olsa, insanlar nəinki məsuliyyəti öz üzərlərinə götürəcəklər, həm də buna can atacaqlar, işçilərin əksəriyyəti zəhmətkeşdir, məsuliyyətlidirlər, sadəcə onları dəstəkləmək, həvəsləndirmək lazımdır","İnsanların heç bir ambisiyası yoxdur və məsuliyyətdən qaçmağa çalışır, idarə olunmağa və idarə olunmağa üstünlük verir","Oyunda və ya hətta istirahətdə olduğu kimi"],"answer":2},{"id":123,"question":"Təşkilat mədəniyyətinin strukturuna aşağıdakılar daxildir:","options":["maddi və qeyri-maddi hissələr","maddi, qeyri-maddi və mənəvi hissələr","maddi, qeyri-maddi, mənəvi hissələr və artefaktlar","qeyri-maddi hissələr və mənəvi hissələr","maddi, qeyri-maddi hissələr və artefaktlar"],"answer":0},{"id":124,"question":"Hansı liderin şəxsi üslubu qrupla münasibətlərə daha çox təsir edir?","options":["güc","demokratik","praqmatik","avtoritet","avtoritar"],"answer":1},{"id":125,"question":"Ətraf mühitin hansı keyfiyyətləri demokratik liderə daha yaxındır?","options":["şəxsi sədaqət","qərar qəbulunda qeyri-sabitlik","çeviklik","şəxsi keyfiyyət","həmfikirlik, qarşılıqlı anlaşma, məsələyə maraq"],"answer":4},{"id":126,"question":"Liderlik nəzəriyyəsində “inteqrativ funksiya” anlayışı nə deməkdir?","options":["təşkilati problemləri həll etmək bacarığı","qərar qəbulunda qeyri-sabitlik","komandanın tabeçiliyi","həmfikirləri liderin proqramı ətrafında toplamaq","səlahiyyətlərin verilməsi"],"answer":3},{"id":127,"question":"Münaqişənin dayandırılması hansı formadadır?","options":["yayınma, geri çəkilmə, rəqabət","güzəşt, kompromis, geri çəkilmə rəqabətinin başqa bir münaqişəyə çevrilməsi","başqa bir münaqişəyə çevrilməsi, ləğvi, solması, həlli","ləğv, icazə","yayınma, hamarlaşdırma, məcbur etmə, güzəştə getmə, problemin həlli"],"answer":4},{"id":128,"question":"“Liderlik insanları işləməyə həvəsləndirir, pulun gücünə deyil” bu anlayışla bağlıdır:","options":["Kollegial model","Dəstəkləyici model","Saxlama modeli","Avtokratik model","İnformativ model"],"answer":2},{"id":129,"question":"Təşkilati davranış sahəsi liderliyin təbiəti, komandanın effektiv inkişafı və kimi sualları araşdırır.","options":["Fərdlərin motivasiyası qərar qəbulu","Təşkilati nəzarət münaqişənin idarə edilməsi","Fərdlərin motivasiyası planlaşdırma","Şəxslərarası münaqişələrin həlli şəxslərin motivasiyası","Planlaşdırma inkişaf"],"answer":3},{"id":130,"question":"Aşağıdakılardan hansı təşkilati davranış üçün düzgün deyil?","options":["Təşkilati davranış idarəetmənin tərkib hissəsidir","Təşkilati davranış strateji yönlüdür","Təşkilati davranış intizamlı yanaşmadır","Təşkilati davranış davranışın təhlilinə kömək edir","Təşkilati davranış məqsədyönlüdür"],"answer":2},{"id":131,"question":"___________ ətraf mühitə əsaslanır. Baxmayaraq ki, ____________ kimi düşüncə, gözləntilər və qavrayış mövcuddur və davranışı idarə etmək və ya proqnozlaşdırmaq üçün onlara ehtiyac yoxdur.","options":["Sosial koqnitiv, davranışçı yanaşma","Koqnitiv proseslər, davranışçı yanaşma","Koqnitiv proseslər, sosial idrak","Davranışçı yanaşma, koqnitiv proseslər","Sosial koqnitiv, koqnitiv proseslər"],"answer":3},{"id":132,"question":"Təşkilat mədəniyyətlərinə gəldikdə, ….","options":["mədəniyyət nə qədər güclüdürsə, işçilərin davranışına bir o qədər təsir edir","müsbət effektivliyə töhfə verən xüsusi mədəniyyət yaxşı məlumdur","güclü mədəniyyət daha ön plandadır","güclü mədəniyyət daha məhsuldar mühitdir","zəif mədəniyyət daha məhsuldar mühitdir"],"answer":0},{"id":133,"question":"İşçilər öz hərəkətləri haqqında düşünürlər (mən necə etdim?) və kontekstdən asılı olaraq gələcəkdə tapşırığı necə uğurla yerinə yetirə biləcəklərinə inandıqlarını qavrayışla müəyyən edirlər.","options":["özünü inkişaf","müşahidə","qabaqcadan düşünmə","özünü əks etdirən","özünü tənzimləmə"],"answer":3},{"id":134,"question":"Müasir dövrün menecerləri işçi qüvvəsinin müxtəlifliyinə müsbət münasibət göstərməsə və idarə etməsələr, aşağıdakılar istisna olmaqla, təşkilat üçün mənfi nəticələrə çevrilə bilər.","options":["daha çətin ünsiyyət","daha yüksək işçi dövriyyəsi potensialı","daha çox şəxsiyyətlərarası münaqişələr","işçi dövriyyəsi potensialı","yaradıcılığın və innovasiyanın artması"],"answer":4},{"id":135,"question":"İstənilən performansı əldə etmək üçün işçilərin davranışının modulyasiyası deyilir","options":["bunların heç biri","töhmət","nizam-intizam","cəza","şikayət"],"answer":2},{"id":136,"question":"Aşağıdakılardan hansının təşkilati davranışın əsas diqqət mərkəzində olduğu deyilir?","options":["Ətraf mühitə uyğun olmaq üçün","Cəmiyyətdə daha effektiv olmaq üçün","Necə bazar lideri olmaq olar","İnsan resurslarından ən yaxşı şəkildə necə istifadə etmək olar","Cəmiyyətdə necə effektiv olmaq olar"],"answer":3},{"id":137,"question":"Təşkilatın aşağıdakı şöbələrindən hansı təşkilati ehtiyacları işçilərin bacarıq və qabiliyyətləri ilə uyğunlaşdırmaq üçün idarəetmə funksiyasını yerinə yetirir?","options":["İstehsalat şöbəsi","Maliyyə şöbəsi","Marketinq şöbəsi","İnsan Resursları Departamenti","İKT şöbəsi"],"answer":3},{"id":138,"question":"_____əmək haqqının azaldılması, onun məsuliyyətinin, səlahiyyətlərinin və statusunun aşağı salınması yolu ilə işçinin rütbəsinin aşağı salınması kimi müəyyən edilir.","options":["aşağı düşmə","bunların heç biri","yüksəliş","transfer","inkişaf"],"answer":0},{"id":139,"question":"Kadrların idarə edilməsi metodunu göstərin","options":["İqtisadi","Peşəkar","Adaptiv","Rəsmi","İdarəçilik"],"answer":0},{"id":140,"question":"Qrup münaqişələrinə aşağıdakılar daxildir:","options":["şəxsiyyət qrupu","mikroqrup lideri","qrup qrupu","şəxsiyyət qrupu, qrup qrupu","komanda"],"answer":2},{"id":141,"question":"Aşağıdakı münasibət komponentlərindən hansı insanın fikirlərini, biliyini və məlumatını təmsil edir?","options":["Koqnitiv komponent","Davranış komponenti","Subyektiv komponent","Obyektiv komponent","Təsiredici komponent"],"answer":0},{"id":142,"question":"Təşkilati Davranış aşağıdakıların təsirini araşdıran bir araşdırmadır:","options":["Təşkilatın ictimai davranışı","Təşkilatın ölkə mədəniyyəti","Təşkilatın daxili iqtisadiyyatı","Təşkilatın ölkə iqtisadiyyatı","Bir təşkilatda işçilərin davranışı"],"answer":4},{"id":143,"question":"Siz bir satış şirkətində menecersiniz. Məqsəd qoyma nəzəriyyəsinə əsaslanaraq işçilərinizin yaxşı işləməsinə kömək etmək üçün nə etməlisiniz?","options":["Məqsədlərini asanlaşdırın","Məqsədlərini əyləncəli edin","Onlara irəliləyişləri haqqında rəy bildirin","Məqsədlərini özünüz planlaşdırın","Məqsədlərini özünüz təyin edin"],"answer":2},{"id":144,"question":"Qlobal Liderlik və Təşkilati Davranış Effektivliyi (GLOBE) ilə Hofstedenin mədəni ölçüləri arasında əsas fərq nədir?","options":["GLOBE çərçivəsi münasibəti, Hofstedenin mədəni ölçüləri isə mədəniyyəti ölçür","GLOBE çərçivəsi hər bir mədəniyyət daxilində fərqli şəxsiyyət inkişaflarını ölçür, Hofstede çərçivəsi isə mədəni ölçüləri müqayisə edir","GLOBE çərçivəsi Hofstede çərçivəsinə humanist oriyentasiya və performans oriyentasiyası kimi ölçülər əlavə etdi","GLOBE çərçivəsi şəxsi müsahibələr, Hofstedenin mədəni ölçüləri isə mədəniyyəti ölçür","GLOBE çərçivəsi şəxsi müsahibələr, Hofstedenin mədəni ölçüləri isə anketlər vasitəsilə işlənib hazırlanmışdır"],"answer":2},{"id":145,"question":"Aşağıdakılardan hansı təşkilat daxilində funksional münaqişəyə nümunə ola bilər?","options":["İki həmkarlar heyətin geri çəkilməsini harada keçirəcəklərinə qərar verməyə çalışırlar","İki iş yoldaşının hər biri açıq rəhbər vəzifəsini almağa çalışır","İki iş yoldaşı rəhbər vəzifəsini almağa çalışır","İki iş yoldaşı naharı harada yeyəcəklərinə qərar verməyə çalışırlar","Evli olan iki iş yoldaşı boşanır"],"answer":0},{"id":146,"question":"Kurslarınızdan biri üçün qrup layihəsi hazırlamalısınız. İşçi qrupunuz razılaşmırsa, fikir ayrılıqları adətən qrupun işinin necə yerinə yetiriləcəyi ilə bağlıdır. Qrupunuzun yaşadığı münaqişə növü:","options":["Münasibətlər münaqişəsi","Tapşırıq münaqişəsi","Proses konflikti","Ənənəvi münaqişə","Təsadüfi münaqişə"],"answer":2},{"id":147,"question":"Menecerin əsas funksiyalarından hansı menecerdən təşkilatın məqsədlərini müəyyənləşdirməyi, bu məqsədlərə nail olmaq üçün ümumi strategiya qurmağı və fəaliyyətlərin inteqrasiyası və əlaqələndirilməsi üçün planların hərtərəfli iyerarxiyasını inkişaf etdirməyi tələb edir?","options":["kadrlarla təminat","əlaqələndirici","planlaşdırma","rəhbər","nəzarət edən"],"answer":2},{"id":148,"question":"Təşkilatın strukturunun layihələndirilməsi, məsələn, kimin kimə hesabat verməsi ________ funksiyasını müəyyən edir.","options":["planlaşdırma","təşkil edən","aparıcı","nəzarət edən","düşünən"],"answer":1},{"id":149,"question":"Mintzberg-ə görə, menecer təşkilatı və onun mühitini imkanlar üçün axtardıqda və dəyişiklik gətirmək üçün layihələrə başladıqda, menecer hansı rolda çıxış edir?","options":["danışıq aparan","resurs bölgüsü","sahibkar","refleksiv analitik","monitor"],"answer":2},{"id":150,"question":"Menecerlər məqsədlərinə çatmaq üçün üç əsas bacarıqlara malik olmalıdırlar. Bu bacarıqlar nədir?","options":["şəxsiyyətlərarası, informasiya və qərar","texniki, qərarvermə və şəxsiyyətlərarası","texniki, insan və konseptual","konseptual, ünsiyyət və şəbəkə","insan, informasiya və rabitə"],"answer":2},{"id":151,"question":"İnsan Resurslarının İdarə Edilməsi nədir","options":["münaqişənin həlli","komanda üzərində güc","bu, bir çox hərəkətləri özündə cəmləşdirən bir funksiyadır və onların arasında əsas olan kadr məsələsinin həlli, eləcə də müxtəlif ixtisaslı kadrlara ehtiyacın müəyyən edilməsi","kadrlar departamenti və ya kadr seçiminə cavabdeh olan menecer","kadrların idarə edilməsinə işçilərin təlimi funksiyası daxildir"],"answer":2},{"id":152,"question":"HR menecerləri neçə əsas funksiyanı yerinə yetirirlər?","options":["5","10","8","4","6"],"answer":0},{"id":153,"question":"Təşkilati davranışın üç əsas davranış determinantı hansılardır?","options":["mənfəət strukturu, təşkilati mürəkkəblik, işdən məmnunluq","fərdlər, qruplar və struktur","fərdlər, qruplar və işdən məmnunluq","qruplar, struktur və mənfəət strukturu","fərdlər, mənfəət strukturu və işdən məmnunluq"],"answer":1},{"id":154,"question":"Qrup davranışı, güc və münaqişə ________ üçün mərkəzi tədqiqat sahələridir","options":["arxeoloqlar","sosioloqlar","əməliyyat analitikləri","sosial psixoloqlar","antropoloqlar"],"answer":3},{"id":155,"question":"İdarəetmə nəzəriyyəsində idarəetmə prinsipləri.","options":["Bazarda əlavə rəqabət üstünlükləri əldə etmək","İşin tamamlanma vaxtının optimallaşdırılması","Əsas idarəetmə funksiyalarının bölünməsi","Qaydalar, normalar, fəaliyyət üçün göstərişlər","Kiçik elementlər"],"answer":3},{"id":156,"question":"Böyük Beş Şəxsiyyət Xüsusiyyətinə görə beş şəxsiyyət xüsusiyyətləri bunlardır:","options":["Ekstraversiya, Uyğunluq, Dostluq, Vicdanlı","Ekstraversiya, Uyğunluq, Vicdanlı, Emosional Sabitlik, Asanlıqla","Ekstraversiya, Rahatlıq, Dostluq, Emosional Sabitlik, Təcrübəyə Açıqlıq","Ekstraversiya, Rahatlıq, Cəsarət, Dostluq, Təcrübəyə Açıqlıq","Ekstraversiya, Razılıq, Vicdanlı, Emosional Sabitlik, Təcrübəyə Açıqlıq"],"answer":4},{"id":157,"question":"Etibarlı, məsuliyyətli 5 böyük şəxsiyyət xüsusiyyətinə görə __________ Şəxsiyyət Xüsusiyyətinin bir hissəsidir","options":["Vicdanlı","İntroversiya","Təcrübəyə açıqlıq","Yuxarıda göstərilənlərin heç biri","Emosional sabitlik"],"answer":0},{"id":158,"question":"___________________ işçilərin nə istədiyi və ya ehtiyacı olduğu və menecerlərin işçiləri motivasiya etmək üçün istifadə edə biləcəyi əsas amillər haqqında Fikir verən nəzəriyyələrdir.","options":["Məzmun nəzəriyyəsi","Maslou nəzəriyyəsi","Herzberq nəzəriyyəsi","Proseslər nəzəriyyəsi","Yuxarıda göstərilənlərin heç biri"],"answer":0},{"id":159,"question":"___________ nəzəriyyəsi ehtiyacların davranışa və ya performansa çevrilə biləcəyi yolları və ya prosesi bildirir.","options":["Maslou nəzəriyyəsi","Herzberq nəzəriyyəsi","Gözləmə nəzəriyyəsi","Məzmun nəzəriyyəsi","Proseslər nəzəriyyəsi"],"answer":4},{"id":160,"question":"__________ hadisələr və özündən kənar insanlar tərəfindən stimullaşdırılır. Hisslərini göstərirlər, danışaraq öyrənirlər, qruplarda yaxşı işləyirlər.","options":["müsbət şəxsiyyətlər","ekstravertlər","şəxsi şəxsiyyətlər","introvertlər","yuxarıda göstərilənlərin heç biri"],"answer":1},{"id":161,"question":"_____________ şəxsi düşünməyə, özünü yoxlamağa və özünü kəşf etməyə üstünlük verir. Hisslərini gizlədirlər, tək işləməyə üstünlük verirlər, seyr edərək öyrənirlər.","options":["Şəxsi şəxsiyyətlər","Ekstrovertlər","İntrovertlər","Yuxarıda göstərilənlərin heç biri","Şəxsi maraqlar"],"answer":2},{"id":162,"question":"Fərdlərin ətraf mühitə məna vermək üçün duyğu təəssüratlarını təşkil etmələri və şərh etmələri psixoloji prosesin tərifidir.","options":["münasibət","şəxsiyyət","idrak","yuxarıda göstərilənlərin heç biri","düşünmək"],"answer":2},{"id":163,"question":"Dünyanın mənalı və ardıcıl mənzərəsini formalaşdırmaq üçün duyğu stimullarını və ya məlumatı qəbul etmək, seçmək, təşkil etmək, şərh etmək, yoxlamaq və reaksiya vermək prosesidir.","options":["düşüncə","ünsiyyət","idrak","münasibət","düşünmək"],"answer":2},{"id":164,"question":"____________________ nəzəriyyəsi bildirir ki, insan şüuru yalnız müvafiq olduğunu hiss etdiyi məlumatları qəbul edəcək və ya qəbul edəcək.","options":["uyğunluq nəzəriyyəsi","yuxarıda göstərilənlərin heç biri","qavrama nəzəriyyəsi","seçici qavrayış","düşüncə"],"answer":3},{"id":165,"question":"Bir təşkilatda idarəetmənin effektivliyinin meyarı deyil","options":["Sosial göstəricilər","Təşkilat rəhbərinin əmək haqqı səviyyəsi","Texniki və iqtisadi göstəricilər","İşçilərin fəaliyyətlərinin nəticələrindən məmnunluq dərəcəsi","Mənfəət və idarəetmə xərclərinin nisbəti"],"answer":1},{"id":166,"question":"Aşağıdakı bütün mövzular və konsentrasiya sahələri istisna olmaqla, ümumiyyətlə Təşkilati davranış sahəsini təşkil edir","options":["Rəhbərlik","Qrup strukturu və prosesi","Qruplararası ünsiyyət","Beynəlxalq təsirlər","Şəxslərarası ünsiyyət"],"answer":3},{"id":167,"question":"\"Liderlik insanlara qrup məqsədləri üçün həvəslə səy göstərməyə təsir etmək fəaliyyətidir.\" Bu bəyanatı verir","options":["Kate Davis","Rensis Likert","George R. Terri","Harris Tomas A","Don Davis"],"answer":2},{"id":168,"question":"Təşkilatda nəzarət miqyası azaldıqda təşkilat mədəniyyəti necə dəyişməlidir?","options":["Daha demokratik olacaq","Nəzarət miqyasının təşkilat mədəniyyətinə heç bir təsiri yoxdur","Komanda nəzarətsiz olacaq","Bütün variantlar düzgündür","Daha bürokratik və iyerarxik olacaq"],"answer":0},{"id":169,"question":"Təşkilatdır","options":["İstehsal vasitələrinə sahib olan insanlar qrupu","Ümumi məqsədlə birləşən insanlar qrupu","Ümumi məqsədə çatmaq üçün fəaliyyətləri şüurlu şəkildə əlaqələndirilən insanlar qrupu","Fəaliyyətləri əlaqələndirilən insanlar qrupu","Dost yoldaşlar"],"answer":2},{"id":170,"question":"Şəxsiyyətə münasibətdə psixoloji konstruksiya nədir?","options":["Ağıl-bədən qarşılıqlı əlaqəsi vasitəsilə davranışı yaradan zehni konsepsiya","Ağıl-bədən qarşılıqlı əlaqəsi vasitəsilə özünü dərk etməyə aparan psixi konsepsiya","Ağıl-bədən qarşılıqlı əlaqəsi vasitəsilə davranışa təsir edən psixi konsepsiya","Ağıl-bədən qarşılıqlı əlaqəsi vasitəsilə davranışı yatıran zehni konsepsiya","Ağıl-bədən qarşılıqlı əlaqəsi vasitəsilə hadisələri xatırlayan zehni konsepsiya"],"answer":2},{"id":171,"question":"Şəxsiyyət nəzəriyyələri baxımından inkişaf nəzəriyyələri nələrdir?","options":["İnkişaf nəzəriyyələri yaşlandıqca şəxsiyyətin necə degenerasiyası ilə əlaqədardır","İnkişaf nəzəriyyələri gizli nəzəriyyələrin necə inkişaf etdirilməsi ilə əlaqədardır","İnkişaf nəzəriyyələri yaşlandıqca şəxsiyyətin necə formalaşması ilə əlaqədardır","İnkişaf nəzəriyyələri psixologiyada nəzəriyyələri necə inkişaf etdirdiyimizlə əlaqədardır","İnkişaf nəzəriyyələri necə inkişaf etdirdiyimizlə əlaqədardır"],"answer":2},{"id":172,"question":"Müasir idarəetmədə planlaşdırma prinsipi deyir.","options":["Keçmişdən gələcəyə işin dəqiq təşkili","Maliyyə menecmentindən satış menecmentinə qədər","Bütün cavablar düzgündür","Normativ idarəetmədən rasional idarəetməyə","Gələcəkdən bu günə"],"answer":3},{"id":173,"question":"Herzberqin motivasiya-gigiyena nəzəriyyəsinə görə, dörd gigiyena amili:","options":["İrəliləmə, əmək haqqı, status, şirkət siyasəti","Həmyaşıdları ilə münasibət, status, nəzarət və təhlükəsizlik","İş şəraiti, tabeliyində olanlarla münasibət, nəzarət və işin özü","Şəxsi həyat, təhlükəsizlik, əmək haqqı və tanınma","İrəliləmə, təhlükəsizlik və tanınma"],"answer":1},{"id":174,"question":"Vroomun Gözləmə nəzəriyyəsində Valentlik deməkdir","options":["Planlaşdırma bilikləri","Əmək haqqı","Şəxsin konkret nəticəyə üstünlük verməsinin gücü","Nəzarət","İdeal davranış"],"answer":2},{"id":175,"question":"Sadalanan məqamlardan: 1. Aydın, qısa məqsədlərin hazırlanması. 2. Aşağıdan yuxarıya doğru məqsədlərin inkişafı. 3. Realist plan, onun həyata keçirilməsi yolları, nəticələrin monitorinqi və qiymətləndirilməsi və nəzarət. 4. Qəbul edilmiş planların korreksiyası, nəticələrin qiymətləndirilməsi və nəzarət. İdarəetmənin əsas mərhələlərinə:","options":["3,4,2","2,3,4","1,2,3,4","1,2,3","1,3,4"],"answer":4},{"id":176,"question":"Aşağıdakılardan hansı Motivasiyanın əhəmiyyətidir?","options":["Müsabiqədə uğur","Yuxarıda göstərilənlərin hamısı","Əxlaqı artırır","İdarəetmə fəaliyyətinin ölçülməsi","İdarəetmə fəaliyyətinin qiymətləndirilməsi"],"answer":0},{"id":177,"question":"Öz məmnunluğunu, qürurunu və xoşbəxtliyini yerinə yetirmək üçün əsas məqsəd üçün iş davranışı ilə məşğul olmaq və yaxşı işləmək üçün səy göstərmək adlanır.","options":["Xarici Motivasiya","Daxili Motivasiya","Sosial Motivasiya","Təşkilati Motivasiya","Hörmət Motivasiyası"],"answer":2},{"id":178,"question":"Təşkilati davranış modelinin strukturuna üç analiz səviyyəsi daxildir: fərdi, qrup və təşkilat sistemləri. Hər üç səviyyəyə müxtəlif yollarla təsir edən və bununla da davranış dinamikasına təsir edən məsələlər bunlardır","options":["güc və siyasət","işin dizaynı və texnologiyası","təşkilati mədəniyyət və öhdəlik","təşkilati mədəniyyət","dəyişiklik və stress"],"answer":4},{"id":179,"question":"İdarəetmədə ənənəvi olaraq hansı üsullar fərqləndirilir?","options":["Bürokratik, Demokratik, Sosial-psixoloji","İqtisadi, İnzibati, Sosial-psixoloji","Bürokratik, İnzibati","Demokratik, İnzibati","Demokratik, Bürokratik"],"answer":1},{"id":180,"question":"Təşkilatın müəyyən edilmiş məqsədlərinə nail olmaq üçün idarəetmə qərarı ilə yaradılan qruplar adlanır","options":["qeyri-rəsmi qruplar","qeyri- formal qruplar","formal qruplar","tapşırıq qrupları","maraq qrupları"],"answer":2},{"id":181,"question":"Aşağıdakılardan hansı işçilərin psixoloji inkişaf ehtiyaclarını qarşılayaraq iş dərinliyini artıran iş dizayn strategiyasıdır?","options":["İş rotasiyası","İşin gərginləşdirilməsi","İşin genişləndirilməsi","İş nişanı","İşin zənginləşdirilməsi"],"answer":4},{"id":182,"question":"Aşağıdan yuxarıya doğru sıralasaq, Maslounun beş ehtiyac sinfi hansılardır?","options":["Sosial-hörmət-təhlükəsizlik-özünü aktuallaşdırma","Fizioloji-təhlükəsizlik-sosial-qiymət-özünü aktuallaşdırma","Özünü aktuallaşdırma-qiymətləndirmə-təhlükəsizlik-sosial-fizioloji","Sosial-hörmət-fizioloji-təhlükəsizlik-özünü aktuallaşdırma","Fizioloji-təhlükəsizlik-sosial-özünü aktuallaşdırma-qiymət"],"answer":1},{"id":183,"question":"Təşkilati davranışın 3 Nəzəri Çərçivəsi bunlardır","options":["atribut, sosial və motivasiya","koqnitiv, sosial və texniki","atribut, qavrama və motivasiya","koqnitiv, davranışçı, sosial","liderlik, atribusiya, motivasiya"],"answer":3},{"id":184,"question":"Aşağıdakılardan hansı Fred Luthans tərəfindən verilmiş tərifdir","options":["“Təşkilati davranış davranışa təsirini araşdıran bir tədqiqat sahəsidir”","“Təşkilati davranış nəzəriyyələr qurmağa çalışan sosial elmlərin bir sahəsidir”","“Təşkilati davranış insan davranışı ilə bağlı idarəetmə fəaliyyətlərinin alt məcmusudur”","“Təşkilati davranış insan davranışı fəaliyyətlərinin alt məcmusudur”","“Təşkilat davranışı işdə insan davranışını anlamaq, proqnozlaşdırmaq və idarə etməkdir”"],"answer":4},{"id":185,"question":"Problemin həlli prosesi ilə başlayır","options":["çətinliyin müəyyən edilməsi","alternativlərin yaradılması","vəziyyətin aydınlaşdırılması","səbəbin təcrid edilməsi","vəziyyətin araşdırılması"],"answer":0},{"id":186,"question":"Funksional menecerlər məsuliyyət daşıyırlar","options":["mürəkkəb təşkilati üst bölmələr üçün","vahid fəaliyyət sahəsi üçün","mürəkkəb təşkilati alt bölmələr üçün","yeni işlənmiş proseslər və avadanlıqlar üçün müəllif hüquqları və patentlər əldə etmək üçün","rəhbərliyin və işçi heyətinin yuxarı səviyyəsinə"],"answer":1},{"id":187,"question":"Albert Eynşteyn, Edvin Land və Stiven Cobs kimi şəxslər hansı güc növündən keçirlər?","options":["Mükafat","Doğru cavab yoxdur","Ekspert","Qanuni","Xarizmatik"],"answer":2},{"id":188,"question":"Hawthorne Araşdırmaları təşkilati davranışın təkamülünün hansı mərhələsi ilə bağlıdır","options":["Elmi yanaşma","Sənaye inqilabı","Təşkilati davranış","İnsan münasibətləri hərəkatı","Elmi idarəetmə"],"answer":3},{"id":189,"question":"Hansı liderlik tərzi konkret məqsədlərə nail olmaq üçün mükafat və cəzaları vurğulayır?","options":["Transformativ liderlik","Avtoritar liderlik","Avtokratik liderlik","Transaksiya liderliyi","Xidmətçi rəhbərliyi"],"answer":3},{"id":190,"question":"Xidmətçi liderin əsas rolu nədir?","options":["Başqalarının böyüməsini dəstəkləmək və gücləndirmək","Təşkilatın ehtiyaclarını hər şeydən üstün tutmaq","Tabeliyində olanlar üzərində nəzarət və hökmranlıq etmək","Rəhbərin şəxsi uğurlarına üstünlük vermək","Tabeliyində olanlar üzərində nəzarət etmək"],"answer":0},{"id":191,"question":"Aşağıdakılardan hansı işçilərin qiymətləndirilməsində fəaliyyətin təkmilləşdirilməsi məqsədidir?","options":["İşçilərin iş yükünün artırılması","İşçilərə daha çox iş həvalə etmək","İşçilərin məşğulluğunun azalması","İşçilərin iş yükünün azaldılması","İşçilərin motivasiyasını və məhsuldarlığını artırmaq"],"answer":4},{"id":192,"question":"Aşağıdakılardan hansı subyektiv kadr qiymətləndirmə metoduna nümunədir?","options":["Performans göstəriciləri","Bacarıq testləri","Davamiyyət qeydləri","Davranış qiymətləndirmələri","Davranış nümunələri"],"answer":3},{"id":193,"question":"İşçilərin qiymətləndirilməsində 360 dərəcə rəyin məqsədi nədir?","options":["Yalnız birbaşa rəhbərin rəyini qiymətləndirmək","Yalnız özünüqiymətləndirməyə etibar etmək","Reytinqlər əsasında işçilərin fəaliyyətini müqayisə etmək","Şəxsi keyfiyyətlər","Çoxsaylı mənbələrdən rəy toplamaq"],"answer":4},{"id":194,"question":"İş yerindəki stress tələb edir...","options":["Bir həkim görmək","Qaydalar","Cəzalar","Eliminasiyalar","Dəstək"],"answer":1},{"id":195,"question":"Aşağıdakılardan hansı işçilərin qiymətləndirilməsinin ümumi metodu DEYİL?","options":["Bütün cavablar doğrudur","Şəxsiyyət testləri","Müsahibələr","Davamiyyət qeydləri","Fəaliyyətin qiymətləndirilməsi"],"answer":2},{"id":196,"question":"Konsepsiyanın məzmunu aşağıdakı tərifdə əks olunur: ümumi məqsədə çatmaq üçün təşkilat işçilərinin səylərini birləşdirməyə imkan verən xüsusi bir fəaliyyət növü:","options":["Sadalananların hamısı","Nəzarət","İdarəetmə funksiyası","İdarəetmə üsulları","İdarəetmə"],"answer":4},{"id":197,"question":"Nəzarət prosesində nəzarət hərəkəti hansı formada həyata keçirilə bilər?","options":["Hesabat, sifariş","Sifariş verin","Bütün cavablar düzgündür","Sifariş, göstəriş, göstəriş, plan, tapşırıq","Nəzarət məlumatları, təlimatlar, plan, tapşırıq"],"answer":3},{"id":198,"question":"Nəzarət obyektinin fəaliyyətinin nəticəsi nədir?","options":["İdarəetmə qərarı","Komanda qərarları","Təşkilatın hazır məhsulları","Nəzarət funksiyası","Məlumat"],"answer":2},{"id":199,"question":"Təşkilati idarəetmə strukturunun məqsədi nədir?","options":["Təşkilatın problemlərini həll etmək","Vergi toplamaq üçün","Təşkilatın işçilərinin hərəkətlərini stimullaşdırmaq","Təşkilatın bütün elementlərinin fəaliyyət vəhdətini təmin etmək","Təşkilati məqsədləri müəyyən etmək"],"answer":4}];
+const TOTAL = QUESTIONS.length;
+const LETTERS = ['A','B','C','D','E','F','G'];
+
+const store = {
+  get(k,d){ try{ return JSON.parse(localStorage.getItem('tdf_'+k)) ?? d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem('tdf_'+k, JSON.stringify(v)); }catch(e){} }
+};
+
+let state = {
+  mode:null,            // 'practice' | 'exam' | 'starred' | 'wrong'
+  list:[],              // array of question indices for current set
+  pos:0,                // position within list
+  answered:{},          // pos -> chosenIndex (for current set session)
+  examCount:25,
+  examStart:0,
+  examAnswers:{},       // qIndex -> chosen
+  timerId:null,
+};
+
+let stars = store.get('stars', {});      // qIndex -> true
+let wrongs = store.get('wrong', {});     // qIndex -> true
+let best = store.get('best', {});        // examCount -> bestPct
+
+const $ = id => document.getElementById(id);
+const app = $('app');
+
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),1600);
+}
+
+/* ---------- Theme ---------- */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  $('themeBtn').textContent = t==='dark' ? '☀️' : '🌙';
+  store.set('theme', t);
+}
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme');
+  applyTheme(cur==='dark'?'light':'dark');
+}
+applyTheme(store.get('theme', window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark':'light'));
+
+/* ---------- Home ---------- */
+function goHome(){
+  stopTimer();
+  state.mode=null;
+  $('navbar').classList.add('hidden');
+  $('jumpbox').classList.add('hidden');
+  const answeredCount = 0;
+  const starCount = Object.keys(stars).length;
+  const wrongCount = Object.keys(wrongs).length;
+  const bestPct = best[25] ? best[25]+'%' : '—';
+  app.innerHTML = `
+    <div class="hero">
+      <h1>Təşkilati Davranış</h1>
+      <p>İmtahana hazırlıq üçün interaktiv test portalı · ${TOTAL} sual</p>
+    </div>
+    <div class="grid">
+      <div class="card accent" onclick="startPractice()">
+        <div class="badge">${TOTAL}</div>
+        <div class="ic">📚</div>
+        <h3>Məşq rejimi</h3>
+        <small>Bütün suallar · ani nəticə · keçid sistemi</small>
+      </div>
+      <div class="card" onclick="examSetup()">
+        <div class="badge">25</div>
+        <div class="ic">⏱️</div>
+        <h3>İmtahan rejimi</h3>
+        <small>Təsadüfi suallar · taymer · qiymət</small>
+      </div>
+      <div class="card" onclick="startStarred()">
+        <div class="badge">${starCount}</div>
+        <div class="ic">⭐</div>
+        <h3>Çətin suallar</h3>
+        <small>Ulduzladığın sualları təkrarla</small>
+      </div>
+      <div class="card" onclick="startWrong()">
+        <div class="badge">${wrongCount}</div>
+        <div class="ic">🔁</div>
+        <h3>Səhvlər üzərində iş</h3>
+        <small>Əvvəl səhv cavabladıqların</small>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v mono">${TOTAL}</div><div class="l">Ümumi sual</div></div>
+      <div class="stat"><div class="v mono">${starCount}</div><div class="l">Ulduzlu</div></div>
+      <div class="stat"><div class="v mono">${bestPct}</div><div class="l">Ən yaxşı imtahan</div></div>
+    </div>
+    <div class="kbd-hint">Klaviatura: <span class="mono">←</span> <span class="mono">→</span> keçid · <span class="mono">A–F</span> / <span class="mono">1–6</span> cavab · <span class="mono">S</span> ulduz</div>
+  `;
+}
+
+/* ---------- Set builders ---------- */
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function startPractice(){
+  state.mode='practice';
+  state.list = QUESTIONS.map((_,i)=>i);
+  state.pos = 0;
+  state.answered = {};   // hər dəfə təmiz başla — yaddaşdan bərpa yoxdur
+  enterQuestionView();
+}
+function startStarred(){
+  const idx = Object.keys(stars).map(Number).filter(i=>stars[i]).sort((a,b)=>a-b);
+  if(!idx.length){ renderEmpty('⭐','Hələ ulduzlu sual yoxdur','Məşq zamanı çətin sualları ulduzla, burada toplansın.'); return; }
+  state.mode='starred'; state.list=idx; state.pos=0; state.answered={};
+  enterQuestionView();
+}
+function startWrong(){
+  const idx = Object.keys(wrongs).map(Number).filter(i=>wrongs[i]).sort((a,b)=>a-b);
+  if(!idx.length){ renderEmpty('🔁','Səhv cavab yoxdur','Hələ səhv cavabladığın sual yoxdur. Əla!'); return; }
+  state.mode='wrong'; state.list=idx; state.pos=0; state.answered={};
+  enterQuestionView();
+}
+
+function renderEmpty(big,title,desc){
+  $('navbar').classList.add('hidden'); $('jumpbox').classList.add('hidden');
+  app.innerHTML=`<div class="empty"><div class="big">${big}</div><h3>${title}</h3><p>${desc}</p>
+    <div style="margin-top:18px"><button class="btn primary" style="display:inline-flex;flex:none;padding:12px 28px" onclick="goHome()">Menyuya qayıt</button></div></div>`;
+}
+
+/* ---------- Question view (practice/starred/wrong) ---------- */
+function enterQuestionView(){
+  $('navbar').classList.remove('hidden');
+  $('jumpbox').classList.remove('hidden');
+  $('jumpTotal').textContent = state.list.length;
+  $('homeBtn2').textContent='Menyu';
+  renderQuestion();
+}
+
+function commitJump(){
+  let v = parseInt(($('jumpInput').value||'').replace(/\D/g,''),10);
+  if(isNaN(v)) { $('jumpInput').value = state.pos+1; return; }
+  v = Math.max(1, Math.min(state.list.length, v));
+  state.pos = v-1;
+  renderQuestion();
+}
+$('jumpInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); commitJump(); $('jumpInput').blur(); }});
+$('jumpInput').addEventListener('blur', commitJump);
+
+function renderQuestion(){
+  const isExam = state.mode==='exam';
+  const qi = state.list[state.pos];
+  const q = QUESTIONS[qi];
+  $('jumpInput').value = state.pos+1;
+  $('jumpTotal').textContent = state.list.length;
+
+  const chosen = isExam ? state.examAnswers[qi] : state.answered[state.pos];
+  const showFeedback = !isExam && chosen!==undefined;
+  const pct = Math.round((state.pos+1)/state.list.length*100);
+
+  const modeLabel = {practice:'Məşq',exam:'İmtahan',starred:'Çətin suallar',wrong:'Səhvlər'}[state.mode];
+  let head;
+  if(isExam){
+    head = `<span class="pill live">⏱️ <span class="timer" id="timerEl">--:--</span></span>
+            <span class="pill">${modeLabel}</span>`;
+  } else {
+    head = `<span class="pill live">${modeLabel}</span>`;
+  }
+
+  let optsHtml = q.options.map((o,i)=>{
+    let cls='opt';
+    if(showFeedback){
+      if(i===q.answer) cls+=' correct';
+      else if(i===chosen) cls+=' wrong';
+      else if(i===chosen) cls+=' selected';
+    } else if(isExam && chosen===i){ cls+=' selected'; }
+    let mark='';
+    if(showFeedback && i===q.answer) mark='<span class="mark" style="color:var(--green)">✓</span>';
+    else if(showFeedback && i===chosen && chosen!==q.answer) mark='<span class="mark" style="color:var(--red)">✕</span>';
+    const dis = (showFeedback) ? 'disabled' : '';
+    return `<button class="${cls}" ${dis} onclick="choose(${i})">
+      <span class="key">${LETTERS[i]}</span><span class="txt">${esc(o)}</span>${mark}</button>`;
+  }).join('');
+
+  const starred = !!stars[qi];
+  let fb='';
+  if(showFeedback){
+    fb = chosen===q.answer
+      ? `<div class="feedback ok show">✓ Düzgün cavab!</div>`
+      : `<div class="feedback no show">✕ Səhv. Düzgün cavab: <strong style="margin-left:4px">${LETTERS[q.answer]}</strong></div>`;
+  }
+
+  app.innerHTML = `
+    <div class="qhead">${head}</div>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    <div class="qcard">
+      <div class="qnum"><span>SUAL ${state.pos+1} / ${state.list.length}</span>
+        <button class="star-btn ${starred?'on':''}" onclick="toggleStar(${qi})" title="Çətin kimi işarələ">⭐</button></div>
+      <div class="qtext">${esc(q.question)}</div>
+      <div class="opts">${optsHtml}</div>
+      ${fb}
+    </div>
+  `;
+  if(isExam) updateTimerEl();
+  // bottom nav buttons
+  $('prevBtn').disabled = state.pos===0;
+  const last = state.pos===state.list.length-1;
+  $('nextBtn').textContent = (isExam && last) ? 'Bitir ✓' : 'Növbəti →';
+}
+
+function choose(i){
+  const isExam = state.mode==='exam';
+  const qi = state.list[state.pos];
+  const q = QUESTIONS[qi];
+  if(isExam){
+    state.examAnswers[qi]=i;
+    renderQuestion();
+    return;
+  }
+  if(state.answered[state.pos]!==undefined) return; // lock after answer in practice
+  state.answered[state.pos]=i;
+  if(i!==q.answer){ wrongs[qi]=true; store.set('wrong',wrongs); }
+  else { if(wrongs[qi]){ delete wrongs[qi]; store.set('wrong',wrongs); } }
+  renderQuestion();
+}
+
+function toggleStar(qi){
+  if(stars[qi]) delete stars[qi]; else stars[qi]=true;
+  store.set('stars',stars);
+  if(state.mode==='starred'){
+    // rebuild list to reflect removal
+    const cur=state.pos;
+    state.list=Object.keys(stars).map(Number).filter(i=>stars[i]).sort((a,b)=>a-b);
+    if(!state.list.length){ renderEmpty('⭐','Ulduzlu sual qalmadı','Hamısını sildin.'); return; }
+    state.pos=Math.min(cur,state.list.length-1);
+  }
+  renderQuestion();
+  toast(stars[qi]?'Ulduzlandı ⭐':'Ulduz silindi');
+}
+
+function prevQ(){ if(state.pos>0){ state.pos--; renderQuestion(); window.scrollTo({top:0,behavior:'smooth'}); } }
+function nextQ(){
+  if(state.mode==='exam' && state.pos===state.list.length-1){ finishExam(); return; }
+  if(state.pos<state.list.length-1){ state.pos++; renderQuestion(); window.scrollTo({top:0,behavior:'smooth'}); }
+}
+
+/* ---------- Exam ---------- */
+function examSetup(){
+  $('navbar').classList.add('hidden'); $('jumpbox').classList.add('hidden');
+  const counts=[10,25,50];
+  const bp = best[state.examCount] ? best[state.examCount]+'%' : '—';
+  app.innerHTML=`
+    <div class="center-box">
+      <div class="ic" style="font-size:34px">⏱️</div>
+      <h2>İmtahan rejimi</h2>
+      <p>Təsadüfi suallar seçilir. Hər sual üçün ~1 dəqiqə vaxt verilir. Nəticə sonda göstərilir.</p>
+      <div style="font-weight:700;margin-bottom:10px;color:var(--muted);font-size:13px">SUAL SAYI</div>
+      <div class="count-row" id="countRow">
+        ${counts.map(c=>`<button class="chip ${c===state.examCount?'on':''}" onclick="setExamCount(${c})">${c}</button>`).join('')}
+      </div>
+      <button class="btn primary" style="display:inline-flex;flex:none;padding:14px 40px;margin:0 auto" onclick="startExam()">Başla</button>
+      <div class="kbd-hint" style="margin-top:16px">Ən yaxşı nəticə (${state.examCount} sual): <strong>${bp}</strong></div>
+    </div>`;
+}
+function setExamCount(c){ state.examCount=c; examSetup(); }
+
+function startExam(){
+  state.mode='exam';
+  const n=Math.min(state.examCount, TOTAL);
+  state.list=shuffle(QUESTIONS.map((_,i)=>i)).slice(0,n);
+  state.pos=0; state.examAnswers={};
+  state.examStart=Date.now();
+  $('navbar').classList.remove('hidden'); $('jumpbox').classList.remove('hidden');
+  $('homeBtn2').textContent='Ləğv et';
+  startTimer(n*60);
+  renderQuestion();
+}
+function startTimer(sec){
+  state.examEnd=Date.now()+sec*1000;
+  stopTimer();
+  state.timerId=setInterval(()=>{
+    if(Date.now()>=state.examEnd){ stopTimer(); finishExam(); return; }
+    updateTimerEl();
+  },500);
+}
+function stopTimer(){ if(state.timerId){ clearInterval(state.timerId); state.timerId=null; } }
+function updateTimerEl(){
+  const el=$('timerEl'); if(!el) return;
+  let s=Math.max(0,Math.round((state.examEnd-Date.now())/1000));
+  const m=String(Math.floor(s/60)).padStart(2,'0'), ss=String(s%60).padStart(2,'0');
+  el.textContent=`${m}:${ss}`;
+  el.classList.toggle('warn', s<=30);
+}
+function finishExam(){
+  stopTimer();
+  $('navbar').classList.add('hidden'); $('jumpbox').classList.add('hidden');
+  let correct=0;
+  state.list.forEach(qi=>{ if(state.examAnswers[qi]===QUESTIONS[qi].answer) correct++; });
+  const total=state.list.length;
+  const pct=Math.round(correct/total*100);
+  // save wrongs from exam too
+  state.list.forEach(qi=>{
+    if(state.examAnswers[qi]!==undefined && state.examAnswers[qi]!==QUESTIONS[qi].answer){ wrongs[qi]=true; }
+  });
+  store.set('wrong',wrongs);
+  const prevBest=best[total]||0;
+  let pb='';
+  if(pct>prevBest){ best[total]=pct; store.set('best',best); pb='<div style="color:var(--green);font-weight:700;margin-top:6px">🎉 Yeni rekord!</div>'; }
+  const elapsed=Math.round((Date.now()-state.examStart)/1000);
+  const em=String(Math.floor(elapsed/60)).padStart(2,'0'),es=String(elapsed%60).padStart(2,'0');
+  const col = pct>=80?'var(--green)':pct>=50?'var(--amber)':'var(--red)';
+  const circ=2*Math.PI*54; const off=circ*(1-pct/100);
+  app.innerHTML=`
+    <div class="center-box">
+      <h2>İmtahan nəticəsi</h2>
+      <p>Doğru cavablar əsasında qiymət</p>
+      <div class="score-ring">
+        <svg width="140" height="140">
+          <circle cx="70" cy="70" r="54" fill="none" stroke="var(--surface-2)" stroke-width="12"/>
+          <circle cx="70" cy="70" r="54" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round"
+            stroke-dasharray="${circ}" stroke-dashoffset="${off}"/>
+        </svg>
+        <div class="pct" style="color:${col}">${pct}%</div>
+      </div>
+      ${pb}
+      <div class="res-stats">
+        <div class="s"><div class="v" style="color:var(--green)">${correct}</div><div class="l">Doğru</div></div>
+        <div class="s"><div class="v" style="color:var(--red)">${total-correct}</div><div class="l">Səhv</div></div>
+        <div class="s"><div class="v mono">${em}:${es}</div><div class="l">Vaxt</div></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" style="flex:none;padding:13px 22px" onclick="reviewExam()">Cavablara bax</button>
+        <button class="btn primary" style="flex:none;padding:13px 22px" onclick="examSetup()">Yenidən</button>
+      </div>
+      <div style="margin-top:14px"><button class="btn" style="flex:none;padding:10px 20px;display:inline-flex" onclick="goHome()">Menyu</button></div>
+    </div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function reviewExam(){
+  // turn exam into a feedback-style review using examAnswers
+  state.mode='practice-review';
+  $('navbar').classList.remove('hidden'); $('jumpbox').classList.remove('hidden');
+  $('jumpTotal').textContent=state.list.length;
+  $('homeBtn2').textContent='Menyu';
+  // map examAnswers into answered by position
+  state.answered={};
+  state.list.forEach((qi,p)=>{ state.answered[p]= state.examAnswers[qi]!==undefined ? state.examAnswers[qi] : -1; });
+  state.mode='practice'; // reuse feedback rendering
+  state.pos=0;
+  renderQuestion();
+}
+
+/* ---------- helpers ---------- */
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT') return;
+  if(state.mode==null) return;
+  if(e.key==='ArrowRight'){ nextQ(); }
+  else if(e.key==='ArrowLeft'){ prevQ(); }
+  else if(e.key==='s'||e.key==='S'||e.key==='ı'){ const qi=state.list[state.pos]; if(qi!==undefined) toggleStar(qi); }
+  else {
+    const k=e.key.toUpperCase();
+    let idx=-1;
+    if(/^[1-7]$/.test(e.key)) idx=parseInt(e.key,10)-1;
+    else if(/^[A-G]$/.test(k)) idx=LETTERS.indexOf(k);
+    if(idx>=0){ const q=QUESTIONS[state.list[state.pos]]; if(q && idx<q.options.length) choose(idx); }
+  }
+});
+
+goHome();
+</script>
+</body>
+</html>
